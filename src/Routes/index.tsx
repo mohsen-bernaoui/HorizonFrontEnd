@@ -6,6 +6,7 @@ import Dashboard from "@/BackOffice/Dashboard/Dashboard";
 import AppSidebar from "@/Sidebar/app-sidebar";
 import RequireAuth from "./RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
+import AjouterEtudiant from "@/BackOffice/Student/Add";
 
 // Define your routes
 const router = createBrowserRouter([
@@ -37,6 +38,14 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <StudentList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AjouterEtudiant />
             </RequireAuth>
         ),
       },
