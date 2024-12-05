@@ -39,7 +39,6 @@ const StudentList = () => {
     ...filters,
     query: debouncedSearchQuery,
   });
-  console.log("students", data)
   const totalPages = Math.ceil(data?.length / itemsPerPage);
 
   const handlePageChange = (page: number) => {
@@ -83,7 +82,7 @@ const StudentList = () => {
       setSelectedStudents(allStudentIds || []); 
     }
   };
-
+console.log("students", data)
   return (
     <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
       <div className="text-center text-xl font-semibold">
@@ -128,12 +127,12 @@ const StudentList = () => {
                 />
               </TableCell>
               <TableCell>
-                {student.personalInfo.firstName} {student.personalInfo.lastName}
+                {student?.personalInfo?.firstName} {student?.personalInfo?.lastName}
               </TableCell>
-              <TableCell>{student.personalInfo.email}</TableCell>
-              <TableCell>{student.enrollmentInfo?.classId?.level}</TableCell>
+              <TableCell>{student?.personalInfo?.email}</TableCell>
+              <TableCell>{student?.enrollmentInfo?.classId?.level}</TableCell>
               <TableCell>
-                {formatDate(student.enrollmentInfo.registrationDate)}
+                {formatDate(student?.enrollmentInfo?.registrationDate)}
               </TableCell>
               <TableCell></TableCell>
             </TableRow>

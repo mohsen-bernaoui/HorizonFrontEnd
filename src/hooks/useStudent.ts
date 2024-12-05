@@ -1,5 +1,6 @@
 import axios from "axios"; 
-import { useQuery } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "react-query";
+import toast from "react-hot-toast";
 
 const url = "http://localhost:3000/student";
 
@@ -30,3 +31,22 @@ export const useFetchStudents = (filters) => {
     });
   };
 
+  export const useAddStudent = () => {
+    const queryClient = useQueryClient();
+  
+    return useMutation(
+      async (newStudent) => {
+        const { data } = await axios.post(`${url}/add`, newStudent);
+        return data;
+      },
+      {
+        onSuccess: () => {
+        toast.success("Étudiant ajouté avec succès ! Redirection vers la table des étudiants en cours...");
+        queryClient.invalidateQueries(["students"]);
+        },
+        onError: (error) => {
+          console.error("Error adding student:", error);
+        },
+      }
+    );
+  };
