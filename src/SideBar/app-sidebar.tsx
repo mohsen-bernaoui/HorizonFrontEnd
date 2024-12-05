@@ -81,6 +81,21 @@ const data = {
       ],
     },
     {
+      title: "Personnel et Étudiants",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Étudiants",
+          url: "/Etudiants",
+        },
+        {
+          title: "Personnel",
+          url: "#",
+        },
+      ],
+    },
+    {
       title: "Models",
       url: "#",
       icon: Bot,
