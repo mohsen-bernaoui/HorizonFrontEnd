@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useFormations } from '@/hooks/useFormation'
 import { useAddStudent } from '@/hooks/useStudent'
 import { useNavigate } from 'react-router-dom';
+import { statesOfTunisia } from "@/data/states-of-tunisia";
 
 const formSchema = z.object({
     personalInfo: z.object({
@@ -173,6 +174,30 @@ export default function AjouterEtudiant() {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <FormField
+              control={form.control}
+              name="personalInfo.address.state"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Province</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez votre province" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {statesOfTunisia?.map((state) => (
+                        <SelectItem key={state.value} value={state.value}>
+                          {state.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="personalInfo.address.city"
@@ -199,19 +224,7 @@ export default function AjouterEtudiant() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="personalInfo.address.state"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Département</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Paris" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            
           </div>
           <div className='w-full flex justify-center items-center'>
           <Button type="submit" className="w-1/6">Ajouter l'Étudiant</Button>

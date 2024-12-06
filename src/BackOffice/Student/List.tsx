@@ -17,10 +17,13 @@ import {
 } from "@/components/ui/pagination";
 import { useFetchStudents } from "@/hooks/useStudent";
 import { Checkbox } from "@/components/ui/checkbox";
-import useDebounce from "@/hooks/useDebounce";  // Import the useDebounce hook
+import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
+import { Button } from "@/components/ui/button";
+import FilterHeader from "./Components/FilterHeader";
 
 const StudentList = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
   const [selectedStudents, setSelectedStudents] = React.useState<string[]>([]); // track selected students
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -32,7 +35,6 @@ const StudentList = () => {
     sortBy: "",
   });
 
-  // Use the debounce hook here
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
 
   const { data, error, isLoading } = useFetchStudents({
@@ -54,6 +56,12 @@ const StudentList = () => {
   if (isLoading) return <div>Loading students...</div>;
   if (error) return <div>Error fetching students</div>;
 
+  const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
+    setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
+    setCurrentPage(1);
+  };
+
+  console.log("filters", filters);
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = {
@@ -76,27 +84,40 @@ const StudentList = () => {
 
   const handleSelectAll = () => {
     if (selectedStudents.length === paginatedData?.length) {
-      setSelectedStudents([]); 
+      setSelectedStudents([]);
     } else {
       const allStudentIds = paginatedData?.map((student) => student._id);
-      setSelectedStudents(allStudentIds || []); 
+      setSelectedStudents(allStudentIds || []);
     }
   };
-console.log("students", data)
+
   return (
     <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
       <div className="text-center text-xl font-semibold">
         Liste des étudiants
       </div>
-      <div className="mb-2">
+
+      <div className="mb-2 justify-between gap-x-20 flex">
         <input
           type="text"
           placeholder="Rechercher..."
           className="border p-2 rounded"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)} 
+          onChange={(e) => setSearchQuery(e.target.value)}
         />
+        <Button className="w-1/6">Ajouter un Étudiant</Button>
+        <Button
+          onClick={() => setIsCollapsed((prev) => !prev)}
+          className="w-1/6"
+        >
+          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+        </Button>
       </div>
+      <FilterHeader
+        filters={filters}
+        onApplyFilters={handleApplyFilters}
+        isCollapsed={isCollapsed}
+      />
       <Table>
         <thead>
           <TableRow>
@@ -127,7 +148,8 @@ console.log("students", data)
                 />
               </TableCell>
               <TableCell>
-                {student?.personalInfo?.firstName} {student?.personalInfo?.lastName}
+                {student?.personalInfo?.firstName}{" "}
+                {student?.personalInfo?.lastName}
               </TableCell>
               <TableCell>{student?.personalInfo?.email}</TableCell>
               <TableCell>{student?.enrollmentInfo?.classId?.level}</TableCell>
