@@ -50,3 +50,37 @@ export const useFetchStudents = (filters) => {
       }
     );
   };
+
+  export const useGetStudentById = (id) => {
+    return useQuery({
+      queryKey: ["student", id],
+      queryFn: async () => {
+        if (!id) throw new Error("Student ID is required");
+        const { data } = await axios.get(`${url}/getById/${id}`);
+        return data;
+      },
+      enabled: !!id,
+    });
+  };
+
+  export const useEditStudent = (id) => {
+    const queryClient = useQueryClient();
+  
+    return useMutation(
+      async (updatedStudentData) => {
+        const { data } = await axios.put(`${url}/editStudent/${id}`, updatedStudentData);
+        return data;
+      },
+      {
+        onSuccess: () => {
+          toast.success("Étudiant mis à jour avec succès !");
+          queryClient.invalidateQueries(["students"]);
+          queryClient.refetchQueries(["student", id], { exact: true });
+        },
+        onError: (error) => {
+          console.error("Error updating student:", error);
+          toast.error("Erreur lors de la mise à jour de l'étudiant.");
+        },
+      }
+    );
+  };
