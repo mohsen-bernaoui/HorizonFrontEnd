@@ -90,10 +90,26 @@ const data = {
           url: "/Etudiants",
         },
         {
+          title: "Classe",
+          url: "/Classe",
+        },
+        {
           title: "Personnel",
           url: "#",
         },
       ],
+    },
+    {
+      title: "Ressource",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Classe",
+          url: "/Classe",
+        },
+      ]
+    
     },
     {
       title: "Models",

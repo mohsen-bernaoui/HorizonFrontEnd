@@ -50,3 +50,17 @@ export const useFetchStudents = (filters) => {
       }
     );
   };
+  export const useUnassignedStudents = () => {
+    return useQuery(
+      "unassignedStudents",
+      async () => {
+        const { data } = await axios.get(`${url}/getUnassignedStudent`);
+        return data;
+      },
+      {
+        onError: (error) => {
+          console.error("Erreur lors de la récupération des étudiants non assignés :", error);
+        },
+      }
+    );
+  };
