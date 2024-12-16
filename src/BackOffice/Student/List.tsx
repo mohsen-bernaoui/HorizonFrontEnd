@@ -1,5 +1,17 @@
 import * as React from "react";
 import {
+  CreditCard,
+  User,
+  EllipsisVertical,
+  ClipboardList,
+  FolderOpen,
+  CalendarX,
+  Star,
+  FileText,
+  Award,
+  FileStack,
+} from "lucide-react";
+import {
   Table,
   TableBody,
   TableRow,
@@ -15,13 +27,29 @@ import {
   PaginationNext,
   PaginationEllipsis,
 } from "@/components/ui/pagination";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useFetchStudents } from "@/hooks/useStudent";
 import { Checkbox } from "@/components/ui/checkbox";
 import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
 import { Button } from "@/components/ui/button";
 import FilterHeader from "./Components/FilterHeader";
+import { useNavigate } from "react-router-dom";
 
 const StudentList = () => {
+  const navigate = useNavigate();
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
@@ -91,6 +119,11 @@ const StudentList = () => {
     }
   };
 
+  const handleViewDetails = (userId) => {
+    navigate(`/Etudiants/details/${userId}`); // Redirect to the details page with userId
+  };
+
+
   return (
     <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
       <div className="text-center text-xl font-semibold">
@@ -132,7 +165,7 @@ const StudentList = () => {
             <TableHead>Email</TableHead>
             <TableHead>Class</TableHead>
             <TableHead>Date de registration</TableHead>
-            <TableHead>Actions</TableHead>
+            <TableHead></TableHead>
           </TableRow>
         </thead>
 
@@ -156,7 +189,79 @@ const StudentList = () => {
               <TableCell>
                 {formatDate(student?.enrollmentInfo?.registrationDate)}
               </TableCell>
-              <TableCell></TableCell>
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                      {" "}
+                      Options <EllipsisVertical />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuLabel>
+                      {student?.personalInfo?.firstName}{" "}
+                      {student?.personalInfo?.lastName}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem onClick={() => handleViewDetails(student._id)}>
+                        <User />
+                        <span>Information Personnelles</span>
+                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <CreditCard />
+                        <span>Facturation</span>
+                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <ClipboardList />
+                        <span>Inscription</span>
+                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>
+                          <FolderOpen />
+                          <span>Dossier académique</span>
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                            <DropdownMenuItem>
+                              <CalendarX />
+                              <span>Absences</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Star />
+                              <span>Notes</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <FileText />
+                              <span>Bulletins</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Award />
+                              <span>Diplômes</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <FileStack />
+                        <span>Documents</span>
+                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
