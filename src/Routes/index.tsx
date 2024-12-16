@@ -8,7 +8,8 @@ import RequireAuth from "./RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
-import AjouterClasse from "@/BackOffice/Class/add";
+import AjouterClasse from "@/BackOffice/Class/add";import UserDetails from "@/BackOffice/Student/Details";
+
 // Define your routes
 const router = createBrowserRouter([
   {
@@ -47,6 +48,14 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <AjouterEtudiant />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/details/:userId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <UserDetails />
             </RequireAuth>
         ),
       },
