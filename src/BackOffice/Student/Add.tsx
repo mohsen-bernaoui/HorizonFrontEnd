@@ -18,10 +18,10 @@ const formSchema = z.object({
       dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Format de date invalide" }),
       address: z.object({
         city: z.string().min(2, { message: "La ville est requise" }),
-        zip: z.string().regex(/^\d{5}$/, { message: "Code postal invalide" }),
-        state: z.string().min(2, { message: "Le département est requis" }),
+        zip: z.string().regex(/^\d{4}$/, { message: "Code postal invalide" }),
+        state: z.string().min(2, { message: "La province est requise" }),
       }),
-      phoneNumber: z.string().regex(/^(\+33|0)[1-9](\d{2}){4}$/, { message: "Numéro de téléphone invalide" }),
+      phoneNumber: z.string().regex(/^(\+216|0)[1-9](\d{2}){4}$/, { message: "Numéro de téléphone invalide" }),
       email: z.string().email({ message: "Adresse e-mail invalide" }),
     }),
     enrollmentInfo: z.object({
@@ -111,7 +111,7 @@ export default function AjouterEtudiant() {
               <FormItem>
                 <FormLabel>Numéro de Téléphone</FormLabel>
                 <FormControl>
-                  <Input placeholder="0612345678" {...field} />
+                  <Input placeholder="+21620020020" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -205,7 +205,7 @@ export default function AjouterEtudiant() {
                 <FormItem>
                   <FormLabel>Ville</FormLabel>
                   <FormControl>
-                    <Input placeholder="Paris" {...field} />
+                    <Input placeholder="Tunis" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
