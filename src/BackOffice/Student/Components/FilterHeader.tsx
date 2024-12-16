@@ -36,7 +36,7 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
     <div className="mb-4">
       
       {!isCollapsed && (
-        <div className="p-4 bg-gray-50 rounded-lg shadow-sm grid gap-4 md:grid-cols-3">
+        <div className="p-4 bg-gray-50 rounded-lg shadow-md grid gap-4 md:grid-cols-3">
           {/* Filters */}
           <div className="flex flex-col">
             <label className="text-sm font-medium text-gray-700 mb-2">États</label>

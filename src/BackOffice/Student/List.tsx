@@ -151,12 +151,12 @@ const StudentList = () => {
     }
   };
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
+    <div className="mx-auto mb-12 px-6 bg-white  max-w-7xl">
       <div className="text-center mb-4 text-xl font-semibold">
         Liste des étudiants
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex items-center justify-between gap-4 rounded-lg shadow-md p-2">
         {/* Search Input */}
         <input
           type="text"
@@ -221,6 +221,7 @@ const StudentList = () => {
         onApplyFilters={handleApplyFilters}
         isCollapsed={isCollapsed}
       />
+      <div className=" rounded-lg shadow-lg">
       <Table>
         <thead>
           <TableRow>
@@ -369,6 +370,8 @@ const StudentList = () => {
           </PaginationContent>
         </Pagination>
       </div>
+      </div>
+      
       <DeleteConfirmationDialog
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
