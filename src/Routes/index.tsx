@@ -7,6 +7,12 @@ import AppSidebar from "@/Sidebar/app-sidebar";
 import RequireAuth from "./RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
+import FormationList from "@/BackOffice/Formation/List";
+import AddFormation from "@/BackOffice/Formation/Add";
+import EditFormation from "@/BackOffice/Formation/Edit";
+import CourseList from "@/BackOffice/courses/List";
+import AddCourse from "@/BackOffice/courses/add";
+import EditCourse from "@/BackOffice/courses/Edit";
 
 // Define your routes
 const router = createBrowserRouter([
@@ -46,6 +52,54 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <AjouterEtudiant />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <FormationList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddFormation />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/update/:id",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <EditFormation />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <CourseList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddCourse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses/update/:id",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <EditCourse />
             </RequireAuth>
         ),
       },
