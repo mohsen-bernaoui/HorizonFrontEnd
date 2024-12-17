@@ -83,3 +83,40 @@ export const useFetchClasses = (filters : Filters) => {
       }
     );
   };
+  export const useGetClasseById = (id) => {
+    return useQuery({
+      queryKey: ["classe", id],
+      queryFn: async () => {
+        if (!id) throw new Error("classe ID is required");
+        const { data } = await axios.get(`${url}/classe/${id}`);
+        return data;
+      },
+      enabled: !!id,
+    });
+  };
+
+  export const useEditClass = (id) => {
+    const queryClient = useQueryClient();
+  
+    return useMutation(
+      // Fonction asynchrone pour envoyer une requête PUT
+      async (updatedClassData) => {
+        const { data } = await axios.put(`/updateclassdetails/${id}`, updatedClassData);
+        return data;
+      },
+      {
+        // Action à effectuer en cas de succès
+        onSuccess: () => {
+          toast.success("Classe mise à jour avec succès !");
+          // Invalider le cache pour les requêtes associées aux classes
+          queryClient.invalidateQueries(["classes"]);
+          queryClient.refetchQueries(["class", id], { exact: true });
+        },
+        // Action à effectuer en cas d'erreur
+        onError: (error) => {
+          console.error("Erreur lors de la mise à jour de la classe :", error);
+          toast.error("Erreur lors de la mise à jour de la classe.");
+        },
+      }
+    );
+  };

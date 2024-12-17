@@ -15,6 +15,16 @@ import {
   PaginationNext,
   PaginationEllipsis,
 } from "@/components/ui/pagination";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useFetchClasses } from "@/hooks/useClasse";
 import { Checkbox } from "@/components/ui/checkbox";
 import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
@@ -22,8 +32,11 @@ import { Button } from "@/components/ui/button";
 import FilterHeader from "./Components/FilterHeader";
 import { useFormations } from "@/hooks/useFormation";
 import { useDeleteClass } from "@/hooks/useClasse";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { CalendarFold, EllipsisVertical, Eye, UsersRound } from "lucide-react";
+
 const ClassList = () => {
+  const navigate = useNavigate();
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
@@ -155,7 +168,9 @@ const ClassList = () => {
   //   }
   // };
   
-
+  const handleViewDetails = (ClasseId) => {
+    navigate(`/Classe/details/${ClasseId}`); // Redirect to the details page with userId
+  };
 
   const paginatedDataWithNumbers = calculateClassNumbers(paginatedData);
   return (
@@ -209,7 +224,7 @@ const ClassList = () => {
             <TableHead>formation</TableHead>
             <TableHead>Nom de classe</TableHead>
             <TableHead>Nombre d'élèves</TableHead>
-            <TableHead>Actions</TableHead>
+            <TableHead></TableHead>
           </TableRow>
         </thead>
 
@@ -236,8 +251,46 @@ const ClassList = () => {
                 </TableCell>
                 <TableCell>{classe.students?.length || 0}</TableCell>
                 <TableCell>
-                  {/* Ajouter vos actions ici */}
-                </TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                      {" "}
+                      Options <EllipsisVertical />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuLabel>
+                    {classeWithNumbers
+                    ? `${classe.level} ${formationMap[classe.formationId] || "Non défini"} ${classeWithNumbers.classNumber}`
+                    : "Non défini"}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem onClick={() => handleViewDetails(classe._id)}>
+                        <Eye />
+                        <span>Voir detail de classe</span>
+                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <UsersRound />
+                        <span>Voir les etudent </span>
+                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <CalendarFold />
+                        <span>Voir l'emploi </span>
+                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
               </TableRow>
             );
           })}

@@ -76,6 +76,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: "/Classe/details/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <UserDetails />
+            </RequireAuth>
+        ),
+      },
+      {
         path: "*",
         element: <Navigate to="/login" />, // Redirect all other paths to the login page
       },
