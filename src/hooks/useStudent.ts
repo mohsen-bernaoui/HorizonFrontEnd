@@ -84,6 +84,27 @@ export const useFetchStudents = (filters) => {
       }
     );
   };
+
+  export const useDeleteStudent = () => {
+    const queryClient = useQueryClient();
+  
+    return useMutation(
+      async (id) => {
+        const { data } = await axios.delete(`${url}/deleteStudent/${id}`);
+        return data;
+      },
+      {
+        onSuccess: () => {
+          toast.success("Étudiant supprimé avec succès !");
+          queryClient.invalidateQueries(["students"]);
+        },
+        onError: (error) => {
+          console.error("Error deleting student:", error);
+          toast.error("Erreur lors de la suppression de l'étudiant.");
+        },
+      }
+    );
+  };
   export const useUnassignedStudents = () => {
     return useQuery(
       "unassignedStudents",

@@ -10,6 +10,11 @@ import {
   FileText,
   Award,
   FileStack,
+  Filter,
+  ChevronDown,
+  UserX,
+  Archive,
+  UserPlus,
 } from "lucide-react";
 import {
   Table,
@@ -41,12 +46,13 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useFetchStudents } from "@/hooks/useStudent";
+import { useDeleteStudent, useFetchStudents } from "@/hooks/useStudent";
 import { Checkbox } from "@/components/ui/checkbox";
 import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
 import { Button } from "@/components/ui/button";
 import FilterHeader from "./Components/FilterHeader";
 import { useNavigate } from "react-router-dom";
+import DeleteConfirmationDialog from "./Components/DeleteConfirmationModal";
 
 const StudentList = () => {
   const navigate = useNavigate();
@@ -62,6 +68,8 @@ const StudentList = () => {
     classId: "",
     sortBy: "",
   });
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false); // State for dialog visibility
+  const [studentsToDelete, setStudentsToDelete] = React.useState([]);
 
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
 
@@ -71,6 +79,8 @@ const StudentList = () => {
   });
   const totalPages = Math.ceil(data?.length / itemsPerPage);
 
+  const { mutate: deleteStudent } = useDeleteStudent();
+  
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
@@ -89,7 +99,6 @@ const StudentList = () => {
     setCurrentPage(1);
   };
 
-  console.log("filters", filters);
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = {
@@ -108,6 +117,7 @@ const StudentList = () => {
         return [...prevSelected, studentId];
       }
     });
+    console.log("slected", selectedStudents);
   };
 
   const handleSelectAll = () => {
@@ -120,37 +130,98 @@ const StudentList = () => {
   };
 
   const handleViewDetails = (userId) => {
-    navigate(`/Etudiants/details/${userId}`); // Redirect to the details page with userId
+    navigate(`/Etudiants/details/${userId}`); 
   };
 
+  const handleDeleteClick = () => {
+    setStudentsToDelete(selectedStudents);
+    setIsDialogOpen(true);
+  };
 
+  const handleConfirmDelete = async () => {
+    try {
+      for (const studentId of studentsToDelete) {
+        console.log("idsss", studentId)
+        await deleteStudent(studentId); 
+      }
+      setSelectedStudents([]); 
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error deleting students:", error);
+    }
+  };
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
-      <div className="text-center text-xl font-semibold">
+    <div className="mx-auto mb-12 px-6 bg-white  max-w-7xl">
+      <div className="text-center mb-4 text-xl font-semibold">
         Liste des étudiants
       </div>
 
-      <div className="mb-2 justify-between gap-x-20 flex">
+      <div className="mb-4 flex items-center justify-between gap-4 rounded-lg shadow-md p-2">
+        {/* Search Input */}
         <input
           type="text"
           placeholder="Rechercher..."
-          className="border p-2 rounded"
+          className="flex-1 w-2/5 border p-2 rounded-md shadow-sm focus:outline-none focus:ring focus:ring-blue-200"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <Button className="w-1/6">Ajouter un Étudiant</Button>
+
+        {/* Add Student Button */}
+        <Button
+          onClick={() => navigate(`/Etudiants/Ajouter`)}
+          className="w-1/5 flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white shadow hover:bg-blue-700"
+        >
+          <UserPlus />
+          <span>Ajouter un Étudiant</span>
+        </Button>
+
+        {selectedStudents.length > 0 && (
+          <div className="flex gap-2">
+            {/* Delete Button */}
+            <Button
+              onClick={handleDeleteClick}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-red-600 text-white shadow hover:bg-red-700"
+            >
+              <UserX />
+              <span>Supprimer</span>
+            </Button>
+
+            {/* Archive Button */}
+            <Button
+              onClick={() => {
+                // Add archive logic here
+                console.log("Archive students:", selectedStudents);
+              }}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
+            >
+              <Archive />
+              <span>Archiver</span>
+            </Button>
+          </div>
+        )}
+        {/* Filters Button */}
         <Button
           onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
+          className="w-1/8 flex items-center justify-center px-4 py-2 rounded-md bg-gray-200 text-gray-700 shadow hover:bg-gray-300"
         >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+          <Filter />
+          Filters
+          <ChevronDown
+            className={` transition-transform ${
+              isCollapsed ? "rotate-180" : ""
+            }`}
+          />{" "}
+          {/* Lucide ChevronDown Icon */}
         </Button>
       </div>
+
+      {/* Filters Section */}
       <FilterHeader
         filters={filters}
         onApplyFilters={handleApplyFilters}
         isCollapsed={isCollapsed}
       />
+      <div className=" rounded-lg shadow-lg">
       <Table>
         <thead>
           <TableRow>
@@ -204,7 +275,9 @@ const StudentList = () => {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
-                      <DropdownMenuItem onClick={() => handleViewDetails(student._id)}>
+                      <DropdownMenuItem
+                        onClick={() => handleViewDetails(student._id)}
+                      >
                         <User />
                         <span>Information Personnelles</span>
                         <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
@@ -297,6 +370,16 @@ const StudentList = () => {
           </PaginationContent>
         </Pagination>
       </div>
+      </div>
+      
+      <DeleteConfirmationDialog
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+        selectedStudents={studentsToDelete.map((id) =>
+          data.find((student) => student._id === id)
+        )}
+      />
     </div>
   );
 };

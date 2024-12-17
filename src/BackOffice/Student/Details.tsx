@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UserCircle, Save, X, Trash2 } from "lucide-react";
+import { UserCircle, Save, X } from "lucide-react";
 import { UserDetailsSidePanel } from "./Components/UserDetailsSidePanel";
 import { useEditStudent, useGetStudentById } from "@/hooks/useStudent";
 import { formatDate } from "@/utils/dateFormat";
