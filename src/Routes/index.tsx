@@ -13,6 +13,7 @@ import EditFormation from "@/BackOffice/Formation/Edit";
 import CourseList from "@/BackOffice/courses/List";
 import AddCourse from "@/BackOffice/courses/add";
 import EditCourse from "@/BackOffice/courses/Edit";
+import UserDetails from "@/BackOffice/Student/Details";
 
 // Define your routes
 const router = createBrowserRouter([
@@ -100,6 +101,14 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <EditCourse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/details/:userId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <UserDetails />
             </RequireAuth>
         ),
       },
