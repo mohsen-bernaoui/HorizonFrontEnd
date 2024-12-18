@@ -10,6 +10,7 @@ import AjouterEtudiant from "@/BackOffice/Student/Add";
 import FormationList from "@/BackOffice/Formation/List";
 import AddFormation from "@/BackOffice/Formation/Add";
 import EditFormation from "@/BackOffice/Formation/Edit";
+import FormationDetails from "@/BackOffice/Formation/details";
 import CourseList from "@/BackOffice/courses/List";
 import AddCourse from "@/BackOffice/courses/add";
 import EditCourse from "@/BackOffice/courses/Edit";
@@ -77,6 +78,14 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <EditFormation />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/details/:formationId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <FormationDetails />
             </RequireAuth>
         ),
       },

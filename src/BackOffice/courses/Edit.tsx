@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useCourseById, useUpdateCourse } from "@/hooks/useCourse";
 import { useParams, useNavigate } from "react-router-dom";
+import { Plus, ArrowLeft,Edit  } from "lucide-react"; 
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Le nom du cours est requis" }),
@@ -96,8 +97,25 @@ export default function UpdateCourse() {
             )}
           />
          
-         
-          <Button type="submit">Mettre à Jour le Cours</Button>
+         <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
+            {/* Bouton de retour */}
+            <Button
+              className="bg-gray-700 text-white hover:bg-gray-600 flex items-center gap-2"
+              onClick={() => navigate("/courses")}
+              variant="default"
+            >
+              <ArrowLeft className="h-5 w-5" /> Retour aux Cours
+            </Button>
+
+            {/* Bouton d'ajout */}
+            <Button
+              className="bg-green-700 text-white hover:bg-green-600 flex items-center gap-2"
+              type="submit"
+              variant="default"
+            >
+              <Edit className="h-5 w-5" /> Mettre à Jour le Cours
+            </Button>
+          </div>
         </form>
       </Form>
     </div>

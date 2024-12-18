@@ -27,6 +27,9 @@ export const useAddCourse = () => {
       const { data } = await axios.post(`${url}/addCourse`, newCourse);
       return data;
     },
+    onSuccess: () => {
+      toast.success("Cours ajouté avec succès !");
+    },
     onError: (error) => {
       console.error("Error adding course:", error);
     },

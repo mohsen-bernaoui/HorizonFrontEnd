@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import useDebounce from "@/hooks/useDebounce";
 import { useNavigate } from "react-router-dom";
-import { EditOne,Eye } from "@mynaui/icons-react";
+import { EditOne,Eye ,Trash,Plus,X} from "@mynaui/icons-react";
 import { Tooltip,TooltipTrigger,TooltipContent } from "@/components/ui/tooltip";
 
 
@@ -112,17 +112,21 @@ const FormationList = () => {
       <div className="flex flex-col sm:flex-row items-center gap-4">
   {selectedFormations.length > 0 && (
     <Button
-      className="w-full sm:w-auto bg-red-500 text-white hover:bg-red-600 px-4 py-2"
+      variant="destructive" 
+      size="default" 
       onClick={handleDeleteFormations}
       disabled={isDeleting}
     >
+     <X className="h-9 w-9" />
       Supprimer
     </Button>
   )}
   <Button
-    className="w-full sm:w-auto bg-blue-500 text-white hover:bg-blue-600 px-4 py-2"
+    className="bg-green-700 text-white hover:bg-green-600 "
+    variant="default" 
     onClick={handleNavigate}
   >
+    <Plus className="h-9 w-9" /> 
     Ajouter une Formation
   </Button>
 </div>
@@ -173,11 +177,11 @@ const FormationList = () => {
                       className="p-2"
                       onClick={() => navigate(`/Formations/update/${formation._id}`)}
                     >
-                      <EditOne style={{ width: "24px", height: "24px" }} />
+                     <EditOne style={{ width: "24px", height: "24px" ,color: "hsl(20.5 90.2% 48.2%)"}} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="text-white bg-gray-800">
-                    Modifier ce cours
+                    Modifier cette formation
                   </TooltipContent>
                 </Tooltip>
                 {/* icon of details */}
@@ -186,15 +190,59 @@ const FormationList = () => {
                 <Button
                   variant="outline"
                   className="p-2"
+                  onClick={() => navigate(`/Formations/details/${formation._id}`)}
                  
                 >
-                <Eye style={{ width: "24px", height: "24px" }}/>
+                <Eye style={{ width: "24px", height: "24px"  ,color: "hsl(221.2 83.2% 53.3%)"}}/>
                 </Button>
               </TooltipTrigger>
                 <TooltipContent side="top" className="text-white bg-gray-800">
                   Voir les détails
                 </TooltipContent>
               </Tooltip>
+
+                {/* icon of delete */}
+                <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              className="p-2"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Êtes-vous sûr de vouloir supprimer les formations sélectionnées ?"
+                  )
+                ) {
+                  deleteFormation(
+                    { ids: [formation._id] },
+                    {
+                      onSuccess: () => {
+                        setSelectedFormations([]);
+                      },
+                      onError: (error) => {
+                        console.error("Erreur lors de la suppression des formations :", error);
+                      },
+                    }
+                  );
+                }
+              }
+
+              }
+            >
+              <Trash
+                style={{
+                  width: "24px",
+                  height: "24px",
+                  color: "hsl(0 73.7% 41.8%)",
+                }}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="text-white bg-gray-800">
+            Supprimer cette formation
+          </TooltipContent>
+        </Tooltip>
+
         </TableCell>
             </TableRow>
           ))}

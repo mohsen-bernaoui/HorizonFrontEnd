@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import useDebounce from "@/hooks/useDebounce";
 import { useNavigate } from "react-router-dom";
-import { EditOne,Eye,Calendar } from "@mynaui/icons-react";
+import { EditOne,Eye,Calendar,Trash, Plus,X } from "@mynaui/icons-react";
 import { Tooltip,TooltipTrigger,TooltipContent } from "@/components/ui/tooltip";
 
 
@@ -131,19 +131,24 @@ const CourseList = () => {
         <div className="flex flex-col sm:flex-row items-center gap-4">
           {selectedCourses.length > 0 && (
             <Button
-              className="w-full sm:w-auto bg-red-500 text-white hover:bg-red-600 px-4 py-2"
+           
+              variant="destructive" 
+              size="default" 
               onClick={handleDeleteCourses}
               disabled={isDeleting}
             >
+              <X className="h-9 w-9" />
               Supprimer
             </Button>
           )}
           <Button
-            className="w-full sm:w-auto bg-blue-500 text-white hover:bg-blue-600 px-4 py-2"
-            onClick={handleNavigate}
-          >
-            Ajouter un Course
-          </Button>
+          className="bg-green-700 text-white hover:bg-green-600 "
+           variant="default" 
+          onClick={handleNavigate}
+        >
+          <Plus className="h-9 w-9" /> 
+          Ajouter un Cours
+        </Button>
         </div>
       </div>
 
@@ -189,7 +194,7 @@ const CourseList = () => {
                       className="p-2"
                       onClick={() => navigate(`/Courses/update/${course._id}`)}
                     >
-                      <EditOne style={{ width: "24px", height: "24px" }} />
+                      <EditOne style={{ width: "24px", height: "24px" ,color: "hsl(20.5 90.2% 48.2%)"}} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="text-white bg-gray-800">
@@ -204,15 +209,51 @@ const CourseList = () => {
                   className="p-2"
                   onClick={() => openModal(course)}
                 >
-                <Eye style={{ width: "24px", height: "24px" }}/>
+                <Eye style={{ width: "24px", height: "24px"  ,color: "hsl(221.2 83.2% 53.3%)"}}/>
                 </Button>
               </TooltipTrigger>
                 <TooltipContent side="top" className="text-white bg-gray-800">
                   Voir les détails
                 </TooltipContent>
               </Tooltip>
-
-
+               {/* icon of delete */}
+               <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="p-2"
+                      onClick={() => {
+                        if (window.confirm("Êtes-vous sûr de vouloir supprimer ce cours ?")) {
+                          deleteCourse(
+                            { ids: [course._id] },
+                            {
+                              onSuccess: () => {
+                                const updatedCourses = coursesList.filter(
+                                  (c) => c._id !== course._id
+                                );
+                                setCoursesList(updatedCourses); 
+                              },
+                              onError: (error) => {
+                                console.error("Erreur lors de la suppression :", error);
+                              },
+                            }
+                          );
+                        }
+                      }}
+                    >
+                      <Trash
+                        style={{
+                          width: "24px",
+                          height: "24px",
+                          color: "hsl(0 73.7% 41.8%)", 
+                        }}
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="text-white bg-gray-800">
+                    Supprimer ce cours
+                  </TooltipContent>
+                </Tooltip>
                 </TableCell>
             </TableRow>
           ))}
@@ -228,7 +269,7 @@ const CourseList = () => {
           {selectedCourse.name}
         </h2>
       </div>
-      <div className="overflow-auto max-h-64 mb-4"> {/* Permet le défilement du texte */}
+      <div className="overflow-auto max-h-64 mb-4">
         <p className="text-gray-800 text-sm leading-relaxed">{selectedCourse.description}</p>
       </div>
       <div className="mb-4 text-gray-600 flex items-center">
