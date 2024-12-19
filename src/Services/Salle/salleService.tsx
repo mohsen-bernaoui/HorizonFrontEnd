@@ -1,55 +1,72 @@
 import axios from "axios";
 import setupInterceptors from "./Interceptor/setupInterceptors";
+import { useQuery, useMutation, useQueryClient } from "react-query";
+import toast from "react-hot-toast";
 
-const BASE_URL = "http://localhost:3000";
-const axiosInstance = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const baseUrl = "http://localhost:3000/salle";
 
-const exceptionRoutes = [];
-setupInterceptors(axiosInstance, exceptionRoutes);
+// Fetch all Salles with optional filters
+export const useFetchSalles = (filters) => {
+  return useQuery({
+    queryKey: ["salles", filters],
+    queryFn: async () => {
+      let queryString = "";
 
-const salleService = {
-    addSalle: async (salleData) => {
-        try {
-          const response = await axiosInstance.post(
-            "/salle/addSalle",
-            salleData // Envoyer les données de la salle ici
-          );
-          return response.data;
-        } catch (error) {
-          throw new Error(
-            error.response?.data?.message ||
-            "An error occurred while adding the salle"
-          );
-        }
-      },
-  
-    getAllsalles: async () => {
-      try {
-        const response = await axiosInstance.get("/salle/getAllSalle");
-        return response.data;
-      } catch (error) {
-        throw new Error(
-          error.response?.data?.message ||
-            "An error occurred while fetching courses"
-        );
+      if (filters?.nameSalle) {
+        queryString += `&nameSalle=${encodeURIComponent(filters.nameSalle)}`;
       }
+      if (filters?.dateCreated) {
+        queryString += `&dateCreated=${encodeURIComponent(filters.dateCreated)}`;
+      }
+
+      const { data } = await axios.get(`${baseUrl}/getAllSalle?${queryString}`);
+      return data;
     },
-    deleteSallesById: async (id) => {
-        try {
-          const response = await axiosInstance.delete(`/salle/deletesalles/${id}`);
-          return response.data;
-        } catch (error) {
-          throw new Error(
-            error.response?.data?.message ||
-              "An error occurred while deleting the salle"
-          );
-        }
+    enabled: !!filters,
+  });
+};
+
+// Add a new Salle
+export const useAddSalle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async (newSalle) => {
+      const { data } = await axios.post(`${baseUrl}/addSalle`, newSalle);
+      return data;
+    },
+    {
+      onSuccess: () => {
+        toast.success("Salle ajoutée avec succès !");
+        queryClient.invalidateQueries(["salles"]);
       },
-  
-    
-  };
-  
-  export default salleService;
+      onError: (error) => {
+        toast.error("Erreur lors de l'ajout de la salle.");
+        console.error("Error adding salle:", error);
+      },
+    }
+  );
+};
+
+// Delete a Salle by ID
+export const useDeleteSalle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async (salleId) => {
+      const { data } = await axios.delete(`${baseUrl}/deletesalles/${salleId}`);
+      return data;
+    },
+    {
+      onSuccess: () => {
+        toast.success("Salle supprimée avec succès !");
+        queryClient.invalidateQueries(["salles"]);
+      },
+      onError: (error) => {
+        toast.error("Erreur lors de la suppression de la salle.");
+        console.error("Error deleting salle:", error);
+      },
+    }
+  );
+};
+
