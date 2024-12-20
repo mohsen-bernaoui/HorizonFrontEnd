@@ -36,12 +36,10 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
     <div className="mb-4">
       
       {!isCollapsed && (
-        <div className="p-4 bg-gray-50 rounded-lg shadow-sm grid gap-4 md:grid-cols-3">
-          {/* State Filter */}
-          <div>
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              États
-            </label>
+        <div className="p-4 bg-gray-50 rounded-lg shadow-md grid gap-4 md:grid-cols-3">
+          {/* Filters */}
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-gray-700 mb-2">États</label>
             <MultiSelect
               options={states.map((state) => ({ label: state, value: state }))}
               defaultValue={localFilters.state}
@@ -50,11 +48,8 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
             />
           </div>
 
-          {/* Formation Filter */}
-          <div>
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              Formations
-            </label>
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-gray-700 mb-2">Formations</label>
             <MultiSelect
               options={
                 formations?.map((formation) => ({
@@ -70,11 +65,8 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
             />
           </div>
 
-          {/* Class Filter */}
-          <div>
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              Classes
-            </label>
+          <div className="flex flex-col">
+            <label className="text-sm font-medium text-gray-700 mb-2">Classes</label>
             <MultiSelect
               options={
                 classes?.map((classData) => ({
@@ -89,9 +81,9 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
           </div>
 
           {/* Apply Filters Button */}
-          <div className="col-span-full text-right">
+          <div className="col-span-full text-right mt-4">
             <Button
-              className=" text-white"
+              className="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg"
               onClick={() => onApplyFilters(localFilters)}
             >
               Appliquer les Filtres
