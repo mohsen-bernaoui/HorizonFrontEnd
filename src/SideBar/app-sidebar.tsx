@@ -77,7 +77,11 @@ const data = {
         {
           title: "Create sub admin",
           url: "/create-sub-admin",
-        }
+        },
+        {
+          title: "List sub admin",
+          url: "/List-Sub-Admin",
+        },
       ],
     },
     {

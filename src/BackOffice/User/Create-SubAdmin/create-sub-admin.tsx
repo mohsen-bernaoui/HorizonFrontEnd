@@ -44,6 +44,7 @@ function CreateSubAdmin() {
     state: null,
     zip: null,
     genre: null,
+    phone: null,
     dob: null,
   });
 
@@ -82,14 +83,69 @@ function CreateSubAdmin() {
     });
   };
 
-  const nextStep = () => setCurrentStep(currentStep + 1);
+  const validateStep = () => {
+    const stepFields =
+      currentStep === 0
+        ? ["username", "email", "password", "confirmPassword"]
+        : ["firstName", "lastName", "city", "state", "zip", "genre", "dob"];
+
+    const newErrors = { ...formErrors };
+    let hasError = false;
+
+    stepFields.forEach((field) => {
+      const error = validateField_Create_Sub_Admin(
+        field,
+        formData[field],
+        formData.password
+      );
+      if (error) {
+        hasError = true;
+        newErrors[field] = error;
+      }
+    });
+
+    setFormErrors(newErrors);
+    return !hasError;
+  };
+
+  const nextStep = () => {
+    if (validateStep()) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
   const prevStep = () => setCurrentStep(currentStep - 1);
 
   const handleSubmit = async () => {
-    // Implement form submission logic here
-    console.log("Form submitted:", formData);
-    // Navigate to users page after successful submission
-    navigate("/admin/Utilisateurs");
+    if (!validateStep()) return;
+
+    // Final validation for all fields
+    const finalErrors = { ...formErrors };
+    let hasError = false;
+
+    Object.keys(formData).forEach((field) => {
+      const error = validateField_Create_Sub_Admin(
+        field,
+        formData[field],
+        formData.password
+      );
+      if (error) {
+        hasError = true;
+        finalErrors[field] = error;
+      }
+    });
+
+    setFormErrors(finalErrors);
+
+    if (hasError) return;
+
+    try {
+      // Implement form submission logic here
+      console.log("Form submitted:", formData);
+      // navigate("/admin/Utilisateurs");
+    } catch (error) {
+      console.error("Submission failed:", error);
+    }
   };
 
   return (
@@ -100,7 +156,6 @@ function CreateSubAdmin() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-
         <ProgressBar steps={steps} currentStep={currentStep} />
 
         {currentStep === 0 && (
@@ -113,8 +168,11 @@ function CreateSubAdmin() {
                   name="username"
                   value={formData.username}
                   onChange={handleChange}
-                  error={formErrors.username}
+                  className={formErrors.username ? "border-red-500" : ""}
                 />
+                {formErrors.username && (
+                  <p className="text-red-500 text-sm">{formErrors.username}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -124,8 +182,11 @@ function CreateSubAdmin() {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
-                  error={formErrors.email}
+                  className={formErrors.email ? "border-red-500" : ""}
                 />
+                {formErrors.email && (
+                  <p className="text-red-500 text-sm">{formErrors.email}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Mot de passe</Label>
@@ -135,8 +196,11 @@ function CreateSubAdmin() {
                   type="password"
                   value={formData.password}
                   onChange={handleChange}
-                  error={formErrors.password}
+                  className={formErrors.password ? "border-red-500" : ""}
                 />
+                {formErrors.password && (
+                  <p className="text-red-500 text-sm">{formErrors.password}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirmer Mot de passe</Label>
@@ -146,8 +210,13 @@ function CreateSubAdmin() {
                   type="password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  error={formErrors.confirmPassword}
+                  className={formErrors.confirmPassword ? "border-red-500" : ""}
                 />
+                {formErrors.confirmPassword && (
+                  <p className="text-red-500 text-sm">
+                    {formErrors.confirmPassword}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -163,8 +232,11 @@ function CreateSubAdmin() {
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  error={formErrors.firstName}
+                  className={formErrors.firstName ? "border-red-500" : ""}
                 />
+                {formErrors.firstName && (
+                  <p className="text-red-500 text-sm">{formErrors.firstName}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Nom</Label>
@@ -173,8 +245,11 @@ function CreateSubAdmin() {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  error={formErrors.lastName}
+                  className={formErrors.lastName ? "border-red-500" : ""}
                 />
+                {formErrors.lastName && (
+                  <p className="text-red-500 text-sm">{formErrors.lastName}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="city">Ville</Label>
@@ -183,8 +258,11 @@ function CreateSubAdmin() {
                   name="city"
                   value={formData.city}
                   onChange={handleChange}
-                  error={formErrors.city}
+                  className={formErrors.city ? "border-red-500" : ""}
                 />
+                {formErrors.city && (
+                  <p className="text-red-500 text-sm">{formErrors.city}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="state">État</Label>
@@ -204,6 +282,9 @@ function CreateSubAdmin() {
                     ))}
                   </SelectContent>
                 </Select>
+                {formErrors.state && (
+                  <p className="text-red-500 text-sm">{formErrors.state}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="zip">Code postal</Label>
@@ -212,8 +293,11 @@ function CreateSubAdmin() {
                   name="zip"
                   value={formData.zip}
                   onChange={handleChange}
-                  error={formErrors.zip}
+                  className={formErrors.zip ? "border-red-500" : ""}
                 />
+                {formErrors.zip && (
+                  <p className="text-red-500 text-sm">{formErrors.zip}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="genre">Genre</Label>
@@ -233,6 +317,9 @@ function CreateSubAdmin() {
                     ))}
                   </SelectContent>
                 </Select>
+                {formErrors.genre && (
+                  <p className="text-red-500 text-sm">{formErrors.genre}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">Numéro de téléphone</Label>
@@ -242,6 +329,9 @@ function CreateSubAdmin() {
                   value={formData.phone}
                   onChange={handleChange}
                 />
+                {formErrors.phone && (
+                  <p className="text-red-500 text-sm">{formErrors.phone}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="dob">Date De Naissance</Label>
@@ -251,8 +341,11 @@ function CreateSubAdmin() {
                   type="date"
                   value={formData.dob}
                   onChange={handleChange}
-                  error={formErrors.dob}
+                  className={formErrors.dob ? "border-red-500" : ""}
                 />
+                {formErrors.dob && (
+                  <p className="text-red-500 text-sm">{formErrors.dob}</p>
+                )}
               </div>
             </div>
           </div>
