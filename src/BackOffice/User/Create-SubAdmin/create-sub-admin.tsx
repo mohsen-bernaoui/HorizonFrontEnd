@@ -1,18 +1,23 @@
-import { useState } from "react"
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Label } from "@/components/ui/label"
-import ProgressBar from "./progress-bar"
-import  RoleCheckbox  from "./role-checkbox"
-import { validateField_Create_Sub_Admin } from "@/utils/validate-form"
-import { statesOfTunisia } from "@/data/states-of-tunisia"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import ProgressBar from "./progress-bar";
+import { validateField_Create_Sub_Admin } from "@/utils/validate-form";
+import { statesOfTunisia } from "@/data/states-of-tunisia";
 
- function CreateSubAdmin() {
+function CreateSubAdmin() {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(0)
+  const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -26,7 +31,7 @@ import { statesOfTunisia } from "@/data/states-of-tunisia"
     genre: "",
     phone: "",
     dob: "",
-  })
+  });
 
   const [formErrors, setFormErrors] = useState({
     username: null,
@@ -40,78 +45,61 @@ import { statesOfTunisia } from "@/data/states-of-tunisia"
     zip: null,
     genre: null,
     dob: null,
-  })
-
-  const [isStudentChecked, setIsStudentChecked] = useState(false)
-  const [studentActions, setStudentActions] = useState({
-    add: false,
-    edit: false,
-    delete: false,
-  })
-
-  const [isTeacherChecked, setIsTeacherChecked] = useState(false)
-  const [teacherActions, setTeacherActions] = useState({
-    add: false,
-    edit: false,
-    delete: false,
-  })
+  });
 
   const steps = [
     "Étape 1: Acount personnelles",
     "Étape 2: Informations personnelles",
-    "Étape 3: Privilèges",
-  ]
+  ];
 
   const genreOptions = [
     { value: "Mâle", label: "Mâle" },
     { value: "Femelle", label: "Femelle" },
-    { value: "Autre", label: "Autre" },
-  ]
+  ];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData({ ...formData, [name]: value })
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
 
-    const error = validateField_Create_Sub_Admin(name, value, formData.password)
+    const error = validateField_Create_Sub_Admin(
+      name,
+      value,
+      formData.password
+    );
     setFormErrors({
       ...formErrors,
       [name]: error,
-    })
-  }
+    });
+  };
 
   const handleSelectChange = (name: string, value: string) => {
-    setFormData({ ...formData, [name]: value })
+    setFormData({ ...formData, [name]: value });
 
-    const error = validateField_Create_Sub_Admin(name, value)
+    const error = validateField_Create_Sub_Admin(name, value);
     setFormErrors({
       ...formErrors,
       [name]: error,
-    })
-  }
+    });
+  };
 
-  const nextStep = () => setCurrentStep(currentStep + 1)
-  const prevStep = () => setCurrentStep(currentStep - 1)
+  const nextStep = () => setCurrentStep(currentStep + 1);
+  const prevStep = () => setCurrentStep(currentStep - 1);
 
   const handleSubmit = async () => {
     // Implement form submission logic here
-    console.log("Form submitted:", formData)
+    console.log("Form submitted:", formData);
     // Navigate to users page after successful submission
-    navigate("/admin/Utilisateurs")
-  }
+    navigate("/admin/Utilisateurs");
+  };
 
   return (
     <Card className="w-full max-w-4xl mx-auto mt-20">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center">Ajouter un SubAdmin</CardTitle>
+        <CardTitle className="text-2xl font-bold text-center">
+          Ajouter un SubAdmin
+        </CardTitle>
       </CardHeader>
       <CardContent>
-        <Button
-          variant="outline"
-          className="mb-6"
-          onClick={() => navigate("/admin/Utilisateurs")}
-        >
-          Retour
-        </Button>
 
         <ProgressBar steps={steps} currentStep={currentStep} />
 
@@ -270,28 +258,6 @@ import { statesOfTunisia } from "@/data/states-of-tunisia"
           </div>
         )}
 
-        {currentStep === 2 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Permissions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <RoleCheckbox
-                role="Étudiante"
-                isChecked={isStudentChecked}
-                setIsChecked={setIsStudentChecked}
-                actions={studentActions}
-                setActions={setStudentActions}
-              />
-              <RoleCheckbox
-                role="Professeur"
-                isChecked={isTeacherChecked}
-                setIsChecked={setIsTeacherChecked}
-                actions={teacherActions}
-                setActions={setTeacherActions}
-              />
-            </div>
-          </div>
-        )}
-
         <div className="flex justify-between mt-6">
           <Button
             variant="outline"
@@ -308,7 +274,7 @@ import { statesOfTunisia } from "@/data/states-of-tunisia"
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export default CreateSubAdmin;
