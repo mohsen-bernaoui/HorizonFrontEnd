@@ -47,3 +47,37 @@ export const useAddTeacher = () => {
     }
   );
 };
+
+export const useGetTeacherById = (id) => {
+  return useQuery({
+    queryKey: ["Teacher", id],
+    queryFn: async () => {
+      if (!id) throw new Error("Teacher ID is required");
+      const { data } = await axios.get(`${url}/getById/${id}`);
+      return data;
+    },
+    enabled: !!id,
+  });
+};
+
+export const useEditTeacher = (id) => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async (updatedTeacherData) => {
+      const { data } = await axios.put(`${url}/update/${id}`, updatedTeacherData);
+      return data;
+    },
+    {
+      onSuccess: () => {
+        toast.success("Enseignant mis à jour avec succès !");
+        queryClient.invalidateQueries(["Teachers"]);
+        queryClient.refetchQueries(["Teacher", id], { exact: true });
+      },
+      onError: (error) => {
+        console.error("Error updating Teacher:", error);
+        toast.error("Erreur lors de la mise à jour de l'enseignant.");
+      },
+    }
+  );
+};

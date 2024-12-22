@@ -23,6 +23,13 @@ import { useFormations } from "@/hooks/useFormation";
 import { useAddTeacher } from "@/hooks/useTeacher";
 import { useNavigate } from "react-router-dom";
 import { statesOfTunisia } from "@/data/states-of-tunisia";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+} from "@/components/ui/dropdown-menu";
 
 const formSchema = z.object({
   personalInfo: z.object({
@@ -40,15 +47,15 @@ const formSchema = z.object({
       zip: z.string().regex(/^\d{4}$/, { message: "Code postal invalide" }),
       state: z.string().min(2, { message: "Le département est requis" }),
     }),
-    phoneNumber: z
-        .string()
-        .regex(/^(?:\+?[0-9]{1,4})?[1-9][0-9]{7,}$/, {
-        message: "Numéro de téléphone invalide",
+    phoneNumber: z.string().regex(/^(?:\+?[0-9]{1,4})?[1-9][0-9]{7,}$/, {
+      message: "Numéro de téléphone invalide",
     }),
     email: z.string().email({ message: "Adresse e-mail invalide" }),
   }),
   employmentInfo: z.object({
-    formation: z.string().min(2, { message: "La formation est requise" }),
+    formation: z
+      .array(z.string())
+      .min(1, { message: "Au moins une formation est requise" }),
     hireDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Format de date invalide" }),
@@ -75,7 +82,7 @@ export default function AjouterEnseignant() {
         email: "",
       },
       employmentInfo: {
-        formation: "",
+        formation: [],
         hireDate: "",
       },
     },
@@ -185,30 +192,35 @@ export default function AjouterEnseignant() {
               name="employmentInfo.formation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Formation</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez une formation" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {isLoading && (
-                        <SelectItem disabled>Chargement...</SelectItem>
-                      )}
-                      {error && (
-                        <SelectItem disabled>Erreur de chargement</SelectItem>
-                      )}
+                  <FormLabel>Formations</FormLabel>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button type="button" className="w-full">
+                        Sélectionnez les formations
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      {isLoading && <p>Chargement des formations...</p>}
+                      {error && <p>Erreur de chargement des formations</p>}
                       {formations?.map((formation) => (
-                        <SelectItem key={formation._id} value={formation._id}>
+                        <DropdownMenuCheckboxItem
+                          key={formation._id}
+                          checked={field.value.includes(formation._id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              field.onChange([...field.value, formation._id]);
+                            } else {
+                              field.onChange(
+                                field.value.filter((id) => id !== formation._id)
+                              );
+                            }
+                          }}
+                        >
                           {formation.name}
-                        </SelectItem>
+                        </DropdownMenuCheckboxItem>
                       ))}
-                    </SelectContent>
-                  </Select>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <FormMessage />
                 </FormItem>
               )}

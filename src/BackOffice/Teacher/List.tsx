@@ -21,6 +21,33 @@ import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
 import { Button } from "@/components/ui/button";
 import FilterHeader from "../Student/Components/FilterHeader";
 import { useNavigate } from "react-router-dom";
+import {
+  CreditCard,
+  User,
+  EllipsisVertical,
+  ClipboardList,
+  FolderOpen,
+  CalendarX,
+  Star,
+  FileText,
+  Award,
+  FileStack,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 
 const teacherList = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -96,6 +123,10 @@ const teacherList = () => {
     navigate('/Enseignant/Ajouter');
   };
 
+  const handleViewDetails = (userId) => {
+    navigate(`/Enseignant/details/${userId}`); // Redirect to the details page with userId
+  };
+
 
   return (
     <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
@@ -138,7 +169,6 @@ const teacherList = () => {
             <TableHead>Email</TableHead>
             <TableHead>Formation</TableHead>
             <TableHead>Date d'Embauche</TableHead>
-            <TableHead>Actions</TableHead>
           </TableRow>
         </thead>
 
@@ -158,11 +188,61 @@ const teacherList = () => {
                 {teacher?.personalInfo?.lastName}
               </TableCell>
               <TableCell>{teacher?.personalInfo?.email}</TableCell>
-              <TableCell>{teacher?.employmentInfo?.formation?.name}</TableCell>
+              <TableCell>
+        {/* Display all formations assigned to the teacher */}
+        {teacher?.employmentInfo?.formation && teacher?.employmentInfo?.formation.length > 0
+          ? teacher?.employmentInfo?.formation.map((formation) => formation.name).join(", ")
+          : "Aucune formation"}
+      </TableCell>
               <TableCell>
                 {formatDate(teacher?.employmentInfo?.hireDate)}
               </TableCell>
-              <TableCell></TableCell>
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                      {" "}
+                      Options <EllipsisVertical />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuLabel>
+                      {teacher?.personalInfo?.firstName}{" "}
+                      {teacher?.personalInfo?.lastName}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem onClick={() => handleViewDetails(teacher._id)}>
+                        <User />
+                        <span>Information Personnelles</span>
+                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <CreditCard />
+                        <span>Salaire</span>
+                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <ClipboardList />
+                        <span>Détails Enseignant</span>
+                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuSeparator />
+
+                      <DropdownMenuItem>
+                        <FileStack />
+                        <span>Documents</span>
+                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
