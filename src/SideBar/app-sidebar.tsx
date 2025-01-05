@@ -90,6 +90,10 @@ const data = {
           url: "/Etudiants",
         },
         {
+          title: "Enseignants",
+          url: "/Enseignant",
+        },
+        {
           title: "Personnel",
           url: "#",
         },
