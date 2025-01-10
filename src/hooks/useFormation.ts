@@ -30,12 +30,14 @@ export const useAddFormation = () => {
     {
       onSuccess: () => {
         toast.success("Formation ajoutée avec succès !");
-        queryClient.invalidateQueries(["formations"]); // Invalide les données en cache pour forcer une mise à jour
+        queryClient.invalidateQueries(["formations"]); 
       },
       onError: (error) => {
-        console.error("Erreur lors de l'ajout de la formation :", error);
+        console.error("Erreur lors de l'ajout de la formation :", error.response?.data);
         toast.error("Échec de l'ajout de la formation. Veuillez réessayer.");
       },
+      
+      
     }
   );
 };

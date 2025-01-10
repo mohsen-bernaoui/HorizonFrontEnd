@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import useDebounce from "@/hooks/useDebounce";
 import { useNavigate } from "react-router-dom";
-import { EditOne,Eye,Calendar,Trash, Plus,X } from "@mynaui/icons-react";
+import { EditOne,Eye,Calendar,Trash, Plus,X ,Envelope,Telephone} from "@mynaui/icons-react";
 import { Tooltip,TooltipTrigger,TooltipContent } from "@/components/ui/tooltip";
 
 
@@ -262,36 +262,77 @@ const CourseList = () => {
 
 {/* Modal pour afficher les détails du cours */}
 {isModalOpen && selectedCourse && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-800 bg-opacity-50 transition-opacity duration-300 ease-out">
-    <div className="bg-gradient-to-r from-gray-200 to-gray-100 rounded-3xl shadow-xl p-6 w-full max-w-lg transition-all duration-300 ease-in-out transform">
-      <div className="mb-4">
-        <h2 className="text-2xl font-semibold text-gray-900 text-center">
-          {selectedCourse.name}
-        </h2>
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-300 ease-out">
+    {/* Modal Container */}
+    <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 w-full max-w-4xl transform transition-transform duration-300 ease-in-out">
+      {/* Contenu principal du modal */}
+      <div className="flex flex-col lg:flex-row lg:space-x-8 space-y-6 lg:space-y-0">
+        
+        {/* Colonne gauche : Informations principales */}
+        <div className="flex-1 bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl shadow-md">
+          {/* Titre du cours */}
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">{selectedCourse.name}</h2>
+          
+          {/* Description avec scroll */}
+          <h3 className="text-lg font-medium text-gray-800 mb-2">Description :</h3>
+          <div className="text-gray-700 leading-relaxed max-h-40 overflow-auto p-3 rounded-lg shadow-inner bg-white">
+            {selectedCourse.description}
+          </div>
+
+          {/* Date de création */}
+          <div className="flex items-center text-gray-700 mt-6">
+            <Calendar className="w-5 h-5 text-gray-500" />
+            <span className="ml-2 font-medium">Date de création :</span>
+            <span className="ml-2">{new Date(selectedCourse.dateCreated).toLocaleDateString("fr-FR")}</span>
+          </div>
+        </div>
+
+        {/* Colonne droite : Liste des enseignants */}
+        <div className="flex-1 bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-2xl shadow-md">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Enseignants affectés :</h3>
+          {selectedCourse.teacherIds && selectedCourse.teacherIds.length > 0 ? (
+            <ul
+              className={`space-y-4 ${
+                selectedCourse.teacherIds.length > 2 ? 'max-h-40 overflow-auto' : ''
+              }`}
+            >
+              {selectedCourse.teacherIds.map((teacher) => (
+                <li
+                  key={teacher._id}
+                  className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col space-y-2"
+                >
+                  <span className="font-semibold text-gray-800">
+                    {teacher.personalInfo.firstName} {teacher.personalInfo.lastName}
+                  </span>
+                  <div className="flex items-center text-sm text-gray-600 mt-1">
+                    <Telephone className="w-5 h-5 text-gray-500 mr-2" />
+                    {teacher.personalInfo.phoneNumber}
+                  </div>
+                  <div className="flex items-center text-sm text-gray-600 mt-1">
+                    <Envelope className="w-5 h-5 text-gray-500 mr-2" />
+                    {teacher.personalInfo.email}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-gray-600 italic">Aucun enseignant affecté à ce cours.</p>
+          )}
+        </div>
       </div>
-      <div className="overflow-auto max-h-64 mb-4">
-        <p className="text-gray-800 text-sm leading-relaxed">{selectedCourse.description}</p>
-      </div>
-      <div className="mb-4 text-gray-600 flex items-center">
-        {/* Icône de calendrier */}
-        <Calendar style={{ width: "20px", height: "20px" }}  />
-        <span className="font-medium">Date de création :</span>
-        <span>{new Date(selectedCourse.dateCreated).toLocaleDateString("fr-FR")}</span>
-      </div>
-      <div className="flex justify-center">
-        <Button
-          variant="outline"
+
+      {/* Bouton de fermeture */}
+      <div className="flex justify-center mt-8">
+        <button
           onClick={closeModal}
           className="px-6 py-2 text-gray-700 font-semibold border-2 border-gray-300 rounded-full hover:bg-gray-100 transition-colors"
         >
           Fermer
-        </Button>
+        </button>
       </div>
     </div>
   </div>
 )}
-
-
 
 
 

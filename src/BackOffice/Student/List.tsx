@@ -305,7 +305,9 @@ const StudentList = () => {
                         </DropdownMenuSubTrigger>
                         <DropdownMenuPortal>
                           <DropdownMenuSubContent>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                            onClick={() => navigate(`/Absence/View/${student._id}`)}
+                            >
                               <CalendarX />
                               <span>Absences</span>
                             </DropdownMenuItem>

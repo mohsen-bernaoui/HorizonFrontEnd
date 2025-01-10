@@ -17,6 +17,10 @@ import AddCourse from "@/BackOffice/courses/add";
 import EditCourse from "@/BackOffice/courses/Edit";
 import AjouterEnseignant from "@/BackOffice/Teacher/Add";
 import UserDetails from "@/BackOffice/Student/Details";
+import AddAbsences from "@/BackOffice/Absences/addAbsences";
+import ViewAbsences from "@/BackOffice/Absences/viewAbsences";
+import AddGrades from "@/BackOffice/Grades/Add";
+import GetGradeByStudent from "@/BackOffice/Grades/GetGradeByStudent";
 
 // Define your routes
 const router = createBrowserRouter([
@@ -88,6 +92,38 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <FormationDetails />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Absence/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddAbsences/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Absence/View/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ViewAbsences/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Notes/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddGrades/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Notes/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <GetGradeByStudent/>
             </RequireAuth>
         ),
       },
