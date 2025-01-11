@@ -23,13 +23,6 @@ import { useFormations } from "@/hooks/useFormation";
 import { useAddTeacher } from "@/hooks/useTeacher";
 import { useNavigate } from "react-router-dom";
 import { statesOfTunisia } from "@/data/states-of-tunisia";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuCheckboxItem,
-} from "@/components/ui/dropdown-menu";
 
 const formSchema = z.object({
   personalInfo: z.object({
@@ -54,17 +47,32 @@ const formSchema = z.object({
   }),
   employmentInfo: z.object({
     formation: z
-      .array(z.string())
+      .string()
       .min(1, { message: "Au moins une formation est requise" }),
     hireDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Format de date invalide" }),
+    employmentType: z.enum(
+      ["Full-time", "Part-time", "Contract", "Seasonal", "Intern", "Freelance"],
+      { message: "Type d'emploi invalide" }
+    ),
+  }),
+  salaryInfo: z.object({
+    hourlyRate: z
+      .number()
+      .positive({ message: "Le taux horaire doit être positif" })
+      .optional(),
+    workHours: z
+      .number()
+      .int({ message: "Le nombre d'heures doit être un entier" })
+      .positive({ message: "Les heures doivent être positives" })
+      .optional(),
   }),
 });
 
 export default function AjouterEnseignant() {
   const { data: formations, error, isLoading } = useFormations();
-  const addTeachertMutation = useAddTeacher();
+  const addTeacherMutation = useAddTeacher();
   const navigate = useNavigate();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,15 +90,21 @@ export default function AjouterEnseignant() {
         email: "",
       },
       employmentInfo: {
-        formation: [],
+        formation: "",
         hireDate: "",
+        employmentType: "",
+      },
+      salaryInfo: {
+        hourlyRate: undefined,
+        workHours: undefined,
       },
     },
+    shouldUnregister: true,
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
-    addTeachertMutation.mutate(values, {
+    addTeacherMutation.mutate(values, {
       onSuccess: () => {
         form.reset();
         setTimeout(() => {
@@ -104,44 +118,59 @@ export default function AjouterEnseignant() {
   }
 
   return (
-    <div className="max-w-full mx-auto p-4 lg:p-6">
-      <h1 className="text-2xl font-bold mb-4 lg:mb-6 text-center">
+    <div className="max-w-6xl mx-auto p-4 lg:p-6">
+      <h1 className="text-2xl font-bold mb-6 text-center">
         Ajouter un Enseignant
       </h1>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="grid gap-4 lg:gap-6"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Left Section - Personal Info */}
+          <div className="space-y-6 border-r border-gray-200 pr-4">
+            <h2 className="text-lg font-semibold">Informations Personnelles</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="personalInfo.firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Prénom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Prénom" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="personalInfo.lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nom</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nom" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
-              name="personalInfo.firstName"
+              name="personalInfo.dateOfBirth"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prénom</FormLabel>
+                  <FormLabel>Date de Naissance</FormLabel>
                   <FormControl>
-                    <Input placeholder="Prénom" {...field} />
+                    <Input type="date" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="personalInfo.lastName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nom</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Nom" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="personalInfo.phoneNumber"
@@ -172,60 +201,101 @@ export default function AjouterEnseignant() {
                 </FormItem>
               )}
             />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                control={form.control}
+                name="personalInfo.address.state"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Province</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionnez votre province" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {statesOfTunisia?.map((state) => (
+                          <SelectItem key={state.value} value={state.value}>
+                            {state.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="personalInfo.address.city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Ville</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Paris" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="personalInfo.address.zip"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Code Postal</FormLabel>
+                    <FormControl>
+                      <Input placeholder="0000" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="personalInfo.dateOfBirth"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Date de Naissance</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
+          {/* Right Section - Employment Info */}
+          <div className="space-y-6 pl-4">
+            <h2 className="text-lg font-semibold">
+              Informations Professionnelles
+            </h2>
             <FormField
               control={form.control}
               name="employmentInfo.formation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Formations</FormLabel>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button type="button" className="w-full">
-                        Sélectionnez les formations
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                      {isLoading && <p>Chargement des formations...</p>}
-                      {error && <p>Erreur de chargement des formations</p>}
+                  <FormLabel>Formation</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez une formation" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {isLoading && (
+                        <SelectItem disabled>Chargement...</SelectItem>
+                      )}
+                      {error && (
+                        <SelectItem disabled>Erreur de chargement</SelectItem>
+                      )}
                       {formations?.map((formation) => (
-                        <DropdownMenuCheckboxItem
-                          key={formation._id}
-                          checked={field.value.includes(formation._id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              field.onChange([...field.value, formation._id]);
-                            } else {
-                              field.onChange(
-                                field.value.filter((id) => id !== formation._id)
-                              );
-                            }
-                          }}
-                        >
+                        <SelectItem key={formation._id} value={formation._id}>
                           {formation.name}
-                        </DropdownMenuCheckboxItem>
+                        </SelectItem>
                       ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
               name="employmentInfo.hireDate"
@@ -239,64 +309,80 @@ export default function AjouterEnseignant() {
                 </FormItem>
               )}
             />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <FormField
               control={form.control}
-              name="personalInfo.address.state"
+              name="employmentInfo.employmentType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Province</FormLabel>
+                  <FormLabel>Type d'Emploi</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez votre province" />
+                        <SelectValue placeholder="Sélectionnez un type d'emploi" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {statesOfTunisia?.map((state) => (
-                        <SelectItem key={state.value} value={state.value}>
-                          {state.label}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="Full-time">Temps Plein</SelectItem>
+                      <SelectItem value="Part-time">Temps Partiel</SelectItem>
+                      <SelectItem value="Contract">Contractuel</SelectItem>
+                      <SelectItem value="Seasonal">Saisonnier</SelectItem>
+                      <SelectItem value="Intern">Stagiaire</SelectItem>
+                      <SelectItem value="Freelance">Freelance</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="personalInfo.address.city"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ville</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Paris" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="personalInfo.address.zip"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Code Postal</FormLabel>
-                  <FormControl>
-                    <Input placeholder="0000" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="salaryInfo.hourlyRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Taux Horaire</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Exemple: 30"
+                        {...field}
+                        // Ensure the value is treated as a number
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="salaryInfo.workHours"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Heures de Travail</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Exemple: 40"
+                        {...field}
+                        // Ensure the value is treated as a number
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
-          <div className="w-full flex justify-center items-center">
+
+          {/* Submit Button */}
+          <div className="col-span-1 lg:col-span-2 flex justify-center items-center mt-6">
             <Button type="submit" className="w-1/6">
               Ajouter l'Enseignant
             </Button>

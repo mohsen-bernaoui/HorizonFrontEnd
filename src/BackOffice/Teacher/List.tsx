@@ -48,7 +48,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-
 const teacherList = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
@@ -120,13 +119,15 @@ const teacherList = () => {
     }
   };
   const redirectToAddTeacher = () => {
-    navigate('/Enseignant/Ajouter');
+    navigate("/Enseignant/Ajouter");
   };
 
   const handleViewDetails = (userId) => {
-    navigate(`/Enseignant/details/${userId}`); // Redirect to the details page with userId
+    navigate(`/Enseignant/details/${userId}`);
   };
-
+  const handleViewSalary = (teacherId) => {
+    navigate(`/Enseignant/details/${teacherId}?action=salary`);
+  };
 
   return (
     <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
@@ -142,7 +143,9 @@ const teacherList = () => {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <Button className="w-1/6" onClick={redirectToAddTeacher}>Ajouter un Enseignant</Button>
+        <Button className="w-1/6" onClick={redirectToAddTeacher}>
+          Ajouter un Enseignant
+        </Button>
         <Button
           onClick={() => setIsCollapsed((prev) => !prev)}
           className="w-1/6"
@@ -188,12 +191,7 @@ const teacherList = () => {
                 {teacher?.personalInfo?.lastName}
               </TableCell>
               <TableCell>{teacher?.personalInfo?.email}</TableCell>
-              <TableCell>
-        {/* Display all formations assigned to the teacher */}
-        {teacher?.employmentInfo?.formation && teacher?.employmentInfo?.formation.length > 0
-          ? teacher?.employmentInfo?.formation.map((formation) => formation.name).join(", ")
-          : "Aucune formation"}
-      </TableCell>
+              <TableCell>{teacher?.employmentInfo?.formation.name}</TableCell>
               <TableCell>
                 {formatDate(teacher?.employmentInfo?.hireDate)}
               </TableCell>
@@ -212,14 +210,18 @@ const teacherList = () => {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
-                      <DropdownMenuItem onClick={() => handleViewDetails(teacher._id)}>
+                      <DropdownMenuItem
+                        onClick={() => handleViewDetails(teacher._id)}
+                      >
                         <User />
                         <span>Information Personnelles</span>
                         <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
 
-                      <DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => handleViewSalary(teacher._id)}
+                      >
                         <CreditCard />
                         <span>Salaire</span>
                         <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>

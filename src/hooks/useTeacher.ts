@@ -19,7 +19,6 @@ export const useFetchTeachers = (filters: {
       if (filters.sortBy) {
         queryString += `&sortBy=${filters.sortBy}`;
       }
-      // Add other filters here as needed
       const { data } = await axios.get(`${url}/getAll?${queryString}`);
       return data;
     },

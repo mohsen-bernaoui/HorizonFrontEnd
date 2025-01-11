@@ -3,6 +3,7 @@ import {
   AudioWaveform,
   BookOpen,
   Bot,
+  ChevronsUpDown,
   Command,
   Frame,
   GalleryVerticalEnd,
@@ -11,7 +12,14 @@ import {
   Settings2,
   SquareTerminal,
 } from "lucide-react";
-
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { NavMain } from "@/SideBar/SidebarContent/nav-main";
 import { NavProjects } from "@/SideBar/SidebarContent/nav-projects";
 import { NavUser } from "@/SideBar/SidebarContent/nav-user";
@@ -23,9 +31,21 @@ import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import { Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import Footer from "@/Layout/Footer/Footer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
 
 // This is sample data.
 const data = {
@@ -34,52 +54,7 @@ const data = {
     email: "m@example.com",
     avatar: "/avatars/shadcn.jpg",
   },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
   navMain: [
-    {
-      title: "Playground",
-      url: "#",
-      icon: SquareTerminal,
-      isActive: true,
-      items: [
-        {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-        {
-          title: "Login",
-          url: "/login",
-        },
-        {
-          title: "Create sub admin",
-          url: "/create-sub-admin",
-        }
-      ],
-    },
     {
       title: "Personnel et Étudiants",
       url: "#",
@@ -97,70 +72,13 @@ const data = {
           title: "Personnel",
           url: "#",
         },
-      ],
-    },
-    {
-      title: "Models",
-      url: "#",
-      icon: Bot,
-      items: [
         {
-          title: "Genesis",
-          url: "#",
+          title: "Login",
+          url: "/login",
         },
         {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
+          title: "Create sub admin",
+          url: "/create-sub-admin",
         },
       ],
     },
@@ -185,27 +103,83 @@ const data = {
 };
 
 function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const location = useLocation();
+  const pathnames = location.pathname.split("/").filter(Boolean);
   return (
     <SidebarProvider>
+      {/* Sidebar */}
       <Sidebar collapsible="icon" {...props}>
-        <SidebarContent>
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
+                    <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"></div>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <h2 className="text-lg font-semibold">
+                        Bienvenue, {data.user.name} !
+                      </h2>
+                      <p className="text-sm">Explorez votre tableau de bord</p>
+                    </div>
+                    <ChevronsUpDown className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+        <SidebarContent className="mt-4">
           <NavMain items={data.navMain} />
-          <NavProjects projects={data.projects} />
         </SidebarContent>
         <SidebarFooter>
           <NavUser user={data.user} />
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
+
+      {/* Main Content Area */}
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+        {/* Top Navbar */}
+        <header className="flex h-26 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+          {/* Logo */}
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
           </div>
+          <Separator orientation="vertical" className="mr-2 h-4" />
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <Link to="/" className="text-gray-300 hover:text-white">
+                  Dashboard
+                </Link>
+              </BreadcrumbItem>
+              {pathnames.map((segment, index) => {
+                const url = `/${pathnames.slice(0, index + 1).join("/")}`;
+                return (
+                  <React.Fragment key={url}>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink as={Link} to={url}>
+                        {segment.replace(/-/g, " ")}
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                  </React.Fragment>
+                );
+              })}
+            </BreadcrumbList>
+          </Breadcrumb>
         </header>
-        <main>
+
+        {/* Page Content */}
+        <main className="p-4 bg-gray-100 min-h-screen">
           <Outlet />
         </main>
+
+        {/* Footer */}
         <Footer />
       </SidebarInset>
     </SidebarProvider>
