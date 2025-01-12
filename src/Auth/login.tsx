@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ReloadIcon } from "@radix-ui/react-icons";
-import { ToastAction } from "@/components/ui/toast";
+import { useLogin } from "@/hooks/useAuth";
 
 function Login() {
   const [username, setUsername] = useState("");
@@ -23,6 +23,7 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const login = useLogin();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,31 +42,7 @@ function Login() {
 
     setIsLoading(true);
 
-    try {
-      const result = await authService.login(username, password);
-
-      if (result.success) {
-        toast({
-          title: "Connexion réussie",
-          description: "Vous allez être redirigé vers le tableau de bord.",
-        });
-        setTimeout(() => navigate("/dashboard"), 1000);
-      } else {
-        throw new Error(
-          result.error || "Nom d'utilisateur ou mot de passe incorrect."
-        );
-      }
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erreur de connexion",
-        description:
-          error.message ||
-          "Une erreur est survenue lors de la tentative de connexion.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    await login.mutateAsync({ username, password });
   };
 
   return (
@@ -90,6 +67,7 @@ function Login() {
                   placeholder="Entrez votre nom d'utilisateur"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  disabled={isLoading} // Disable input while loading
                 />
               </div>
               <div className="space-y-2">
@@ -100,6 +78,7 @@ function Login() {
                   placeholder="Entrez votre mot de passe"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={isLoading} // Disable input while loading
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>

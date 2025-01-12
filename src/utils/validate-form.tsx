@@ -1,8 +1,8 @@
-export const validateField_Create_Sub_Admin = (
-  name: string,
-  value: string,
-  password?: string
-) => {
+export const validateField_Create_Sub_Admin = (name, value, password) => {
+  if (value === undefined || value === null) {
+    return `${name} est requis`; // Custom message for undefined or null values
+  }
+
   switch (name) {
     case "username":
       return value.length < 3
@@ -21,16 +21,17 @@ export const validateField_Create_Sub_Admin = (
     case "firstName":
     case "lastName":
       return value.length < 2
-        ? `${name === "firstName" ? "Le prénom" : "Le nom"} doit contenir au moins 2 caractères`
+        ? `${
+            name === "firstName" ? "Le prénom" : "Le nom"
+          } doit contenir au moins 2 caractères`
         : null;
-    case "city":
-    case "state":
-      return value.length === 0
-        ? `${name === "city" ? "La ville" : "L'état"} est obligatoire`
-        : null;
-    case "zip":
+    case "address.city":
+      return value.length === 0 ? "La ville est obligatoire" : null;
+    case "address.state":
+      return value.length === 0 ? "L'état est obligatoire" : null;
+    case "address.zip":
       return !/^\d{4}$/.test(value)
-        ? "Le code postal est invalide"
+        ? "Le code postal doit contenir exactement 4 chiffres"
         : null;
     case "genre":
       return value.length === 0 ? "Veuillez sélectionner un genre" : null;
@@ -54,6 +55,7 @@ export const validateField_Create_Sub_Admin = (
       return null;
   }
 };
+
 export const validateField_User_Edit = (
   name: string,
   value: string,
@@ -69,25 +71,26 @@ export const validateField_User_Edit = (
     case "firstName":
     case "lastName":
       return value.length < 2
-        ? `${name === "firstName" ? "Le prénom" : "Le nom"} doit contenir au moins 2 caractères`
+        ? `${
+            name === "firstName" ? "Le prénom" : "Le nom"
+          } doit contenir au moins 2 caractères`
         : null;
     case "phone":
       return !/^\d{8}$/.test(value)
         ? "Le numéro de téléphone doit contenir exactement 8 chiffres"
         : null;
-    case "city":
-    case "state":
+    case "address.city":
+      return value.length === 0 ? "La ville est obligatoire" : null;
+    case "address.state":
       return value.length === 0
         ? `${name === "city" ? "La ville" : "L'état"} est obligatoire`
         : null;
-    case "zip":
+    case "address.zip":
       return !/^\d{4}$/.test(value)
-        ? "Le code postal est invalide"
+        ? "Le code postal doit contenir exactement 4 chiffres"
         : null;
     case "genre":
-      return value !== "Femelle" && value !== "Mâle"
-        ? "Le genre doit être 'Femelle' ou 'Mâle'"
-        : null;
+      return value.length === 0 ? "Veuillez sélectionner un genre" : null;
     case "dob":
       if (value.length === 0) {
         return "La date de naissance est obligatoire";

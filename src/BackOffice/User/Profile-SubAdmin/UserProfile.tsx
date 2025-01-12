@@ -1,44 +1,61 @@
-import React, { useEffect, useState } from "react";
-import { User, Mail, Phone, Activity, MapPin, Calendar } from "lucide-react";
-import { users, User as UserType } from "@/utils/mock-data";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import {
+  User,
+  Mail,
+  Phone,
+  Activity,
+  MapPin,
+  Calendar,
+  Briefcase,
+  Shield,
+  Clock,
+  Archive,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { useGetUserById } from "@/hooks/useUser";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getUserRole } from "@/utils/auth";
 function UserProfile() {
-  const { userId } = useParams<{ userId: string }>();
-  const [user, setUser] = useState<UserType | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      setLoading(true);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      const foundUser = users.find((u) => u.id === userId);
-      setUser(foundUser || null);
-      setLoading(false);
-    };
-    fetchUser();
-  }, [userId]);
+  const { data: user, isLoading, isError } = useGetUserById(username);
 
-  if (loading) {
+  // const archivedStatus = user.archived === "true" ? "Oui" : "Non";
+
+  if (isLoading) {
     return (
-      <Card className="w-full max-w-2xl mx-auto my-8">
+      <Card className="w-full max-w-4xl mx-auto my-8">
         <CardHeader>
           <Skeleton className="h-8 w-3/4" />
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div key={index} className="flex items-center space-x-4">
-                <Skeleton className="h-10 w-10 rounded-full" />
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-[250px]" />
-                  <Skeleton className="h-4 w-[200px]" />
-                </div>
+          <div className="space-y-6">
+            <div className="flex items-center space-x-4">
+              <Skeleton className="h-16 w-16 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-[250px]" />
+                <Skeleton className="h-4 w-[200px]" />
+              </div>
+            </div>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              >
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
               </div>
             ))}
           </div>
@@ -47,71 +64,147 @@ function UserProfile() {
     );
   }
 
-  if (!user) {
+  if (isError) {
     return (
-      <Card className="w-full max-w-2xl mx-auto my-8">
+      <Card className="w-full max-w-4xl mx-auto my-8">
         <CardContent className="text-center py-8">
-          <p className="text-xl font-semibold">User not found</p>
+          <p className="text-xl font-semibold">
+            Erreur lors de la récupération des données utilisateur
+          </p>
           <Button onClick={() => navigate("/List-Sub-Admin")} className="mt-4">
-            Return to List
+            Retour à la Liste
           </Button>
         </CardContent>
       </Card>
     );
   }
 
-  return (
-    <Card className="w-full max-w-2xl mx-auto my-8">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-2xl font-bold">User Profile</CardTitle>
-        <div className="flex space-x-2">
-          <Button onClick={() => navigate("/List-Sub-Admin")} variant="outline">
-            Return to List
+  if (!user) {
+    return (
+      <Card className="w-full max-w-4xl mx-auto my-8">
+        <CardContent className="text-center py-8">
+          <p className="text-xl font-semibold">Utilisateur non trouvé</p>
+          <Button onClick={() => navigate("/List-Sub-Admin")} className="mt-4">
+            Retour à la Liste
           </Button>
-          <Button onClick={() => navigate(`/edit-sub-admin/${userId}`)}>
-            Edit
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const formatDate = (dateString: string) => {
+    const options: Intl.DateTimeFormatOptions = {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    };
+    return new Date(dateString).toLocaleDateString("fr-FR", options);
+  };
+  const userRole = getUserRole();
+  return (
+    <Card className="w-full max-w-4xl mx-auto my-8">
+      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between pb-6">
+        <div className="flex items-center space-x-4">
+          <Avatar className="w-20 h-20">
+            <AvatarImage
+              src={`https://api.dicebear.com/6.x/initials/svg?seed=${user.firstName} ${user.lastName}`}
+              alt={`${user.firstName} ${user.lastName}`}
+            />
+            <AvatarFallback>
+              {user.firstName[0]}
+              {user.lastName[0]}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <CardTitle className="text-2xl font-bold">
+              {user.firstName} {user.lastName}
+            </CardTitle>
+            <CardDescription>{user.email}</CardDescription>
+            <Badge
+              variant={user.status === "actif" ? "success" : "destructive"}
+              className="mt-2"
+            >
+              {user.status === "actif" ? "Actif" : "Inactif"}
+            </Badge>
+          </div>
+        </div>
+        <div className="flex space-x-2 mt-4 md:mt-0">
+        {userRole === "admin" && (  
+            <Button onClick={() => navigate("/List-Sub-Admin")} variant="outline">
+              Retour à la Liste
+            </Button>
+          )}
+          <Button onClick={() => navigate(`/edit-sub-admin/${user.username}`)}>
+            Modifier
           </Button>
         </div>
       </CardHeader>
       <CardContent>
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex items-center space-x-2">
-            <User className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Nom:</dt>
-            <dd>{`${user.firstName} ${user.lastName}`}</dd>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Mail className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Email:</dt>
-            <dd>{user.email}</dd>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Phone className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Numéro de téléphone:</dt>
-            <dd>{user.phone}</dd>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Activity className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Status:</dt>
-            <dd
-              className={
-                user.status === "active" ? "text-green-600" : "text-red-600"
-              }
-            >
-              {user.status}
-            </dd>
-          </div>
-          <div className="flex items-center space-x-2">
-            <MapPin className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Location:</dt>
-            <dd>{`${user.city}, ${user.state} ${user.zip}`}</dd>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Calendar className="h-5 w-5 text-gray-500" />
-            <dt className="font-medium text-gray-500">Date de Naissance:</dt>
-            <dd>{user.dob}</dd>
-          </div>
-        </dl>
+        <Tabs defaultValue="personal" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="personal">
+              Informations Personnelles
+            </TabsTrigger>
+            <TabsTrigger value="professional">
+              Informations Professionnelles
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="personal">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6">
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <User className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">
+                  Nom d'utilisateur:
+                </dt>
+                <dd>{user.username}</dd>
+              </div>
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <Phone className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">
+                  Téléphone:
+                </dt>
+                <dd>{user.phone}</dd>
+              </div>
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <MapPin className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">Adresse:</dt>
+                <dd>{`${user.address.city}, ${user.address.state} ${user.address.zip}`}</dd>
+              </div>
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <Calendar className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">
+                  Date de Naissance:
+                </dt>
+                <dd>{formatDate(user.dob)}</dd>
+              </div>
+            </dl>
+          </TabsContent>
+          <TabsContent value="professional">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6">
+            {userRole === "admin" && (  
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <Briefcase className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">Rôle:</dt>
+                <dd>{user.role}</dd>
+              </div>
+            )}
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <Clock className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">
+                  Date de Création:
+                </dt>
+                <dd>{formatDate(user.dateCreated)}</dd>
+              </div>
+              {userRole === "admin" && (  
+              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                <Archive className="h-5 w-5 text-primary" />
+                <dt className="font-medium text-muted-foreground">Archivé:</dt>
+                <dd>{user.archived}</dd>
+              </div>
+            )}
+            </dl>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );

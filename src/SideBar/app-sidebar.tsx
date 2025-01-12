@@ -25,14 +25,15 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Outlet } from "react-router-dom";
+
 import Footer from "@/Layout/Footer/Footer";
+import { getUserName } from "@/utils/auth";
 
 // This is sample data.
 const data = {
   user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    name: getUserName(),
+    avatar: `https://api.dicebear.com/6.x/initials/svg?seed=${getUserName()}`,
   },
   teams: [
     {
@@ -71,15 +72,7 @@ const data = {
           url: "#",
         },
         {
-          title: "Login",
-          url: "/login",
-        },
-        {
-          title: "Create sub admin",
-          url: "/create-sub-admin",
-        },
-        {
-          title: "List sub admin",
+          title: "Listes Des Utilisateurs",
           url: "/List-Sub-Admin",
         },
       ],
@@ -191,7 +184,6 @@ function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <main>
           <Outlet />
         </main>
-        <Footer />
       </SidebarInset>
     </SidebarProvider>
   );

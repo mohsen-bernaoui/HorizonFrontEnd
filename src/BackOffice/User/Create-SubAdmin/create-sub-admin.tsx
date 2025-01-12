@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,9 +13,9 @@ import { Label } from "@/components/ui/label";
 import ProgressBar from "./progress-bar";
 import { validateField_Create_Sub_Admin } from "@/utils/validate-form";
 import { statesOfTunisia } from "@/data/states-of-tunisia";
+import { useAddUser } from "@/hooks/useUser"; // Use hook for adding user
 
 function CreateSubAdmin() {
-  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState({
     username: "",
@@ -25,10 +24,12 @@ function CreateSubAdmin() {
     confirmPassword: "",
     firstName: "",
     lastName: "",
-    city: "",
-    state: "",
-    zip: "",
-    genre: "",
+    address: {
+      city: "",
+      state: "",
+      zip: "",
+    },
+    gender: "",
     phone: "",
     dob: "",
   });
@@ -40,10 +41,12 @@ function CreateSubAdmin() {
     confirmPassword: null,
     firstName: null,
     lastName: null,
-    city: null,
-    state: null,
-    zip: null,
-    genre: null,
+    address: {
+      city: null,
+      state: null,
+      zip: null,
+    },
+    gender: null,
     phone: null,
     dob: null,
   });
@@ -53,54 +56,112 @@ function CreateSubAdmin() {
     "Étape 2: Informations personnelles",
   ];
 
-  const genreOptions = [
+  const genderOptions = [
     { value: "Mâle", label: "Mâle" },
     { value: "Femelle", label: "Femelle" },
   ];
 
+  const { mutate: addUser } = useAddUser(); // Destructure mutate function from useAddUser
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
 
-    const error = validateField_Create_Sub_Admin(
-      name,
-      value,
-      formData.password
-    );
-    setFormErrors({
-      ...formErrors,
-      [name]: error,
-    });
+    if (["city", "state", "zip"].includes(name)) {
+      setFormData({
+        ...formData,
+        address: {
+          ...formData.address,
+          [name]: value,
+        },
+      });
+
+      const error = validateField_Create_Sub_Admin(`address.${name}`, value);
+      setFormErrors({
+        ...formErrors,
+        address: {
+          ...formErrors.address,
+          [name]: error,
+        },
+      });
+    } else {
+      setFormData({ ...formData, [name]: value });
+
+      const error = validateField_Create_Sub_Admin(
+        name,
+        value,
+        formData.password
+      );
+      setFormErrors({
+        ...formErrors,
+        [name]: error,
+      });
+    }
   };
 
   const handleSelectChange = (name: string, value: string) => {
-    setFormData({ ...formData, [name]: value });
+    if (name === "state") {
+      setFormData({
+        ...formData,
+        address: {
+          ...formData.address,
+          state: value,
+        },
+      });
 
-    const error = validateField_Create_Sub_Admin(name, value);
-    setFormErrors({
-      ...formErrors,
-      [name]: error,
-    });
+      const error = validateField_Create_Sub_Admin("address.state", value);
+      setFormErrors({
+        ...formErrors,
+        address: {
+          ...formErrors.address,
+          state: error,
+        },
+      });
+    } else {
+      setFormData({ ...formData, [name]: value });
+
+      const error = validateField_Create_Sub_Admin(name, value);
+      setFormErrors({
+        ...formErrors,
+        [name]: error,
+      });
+    }
   };
 
   const validateStep = () => {
     const stepFields =
       currentStep === 0
         ? ["username", "email", "password", "confirmPassword"]
-        : ["firstName", "lastName", "city", "state", "zip", "genre", "dob"];
+        : [
+            "firstName",
+            "lastName",
+            "address.city",
+            "address.state",
+            "address.zip",
+            "gender",
+            "dob",
+          ];
 
     const newErrors = { ...formErrors };
     let hasError = false;
 
     stepFields.forEach((field) => {
+      const value =
+        field.includes("address") && field.split(".")[1]
+          ? formData.address[field.split(".")[1]]
+          : formData[field];
       const error = validateField_Create_Sub_Admin(
         field,
-        formData[field],
+        value,
         formData.password
       );
       if (error) {
         hasError = true;
-        newErrors[field] = error;
+        if (field.includes("address")) {
+          const key = field.split(".")[1];
+          newErrors.address[key] = error;
+        } else {
+          newErrors[field] = error;
+        }
       }
     });
 
@@ -140,9 +201,7 @@ function CreateSubAdmin() {
     if (hasError) return;
 
     try {
-      // Implement form submission logic here
-      console.log("Form submitted:", formData);
-      // navigate("/admin/Utilisateurs");
+      await addUser(formData);
     } catch (error) {
       console.error("Submission failed:", error);
     }
@@ -256,7 +315,7 @@ function CreateSubAdmin() {
                 <Input
                   id="city"
                   name="city"
-                  value={formData.city}
+                  value={formData.address.city}
                   onChange={handleChange}
                   className={formErrors.city ? "border-red-500" : ""}
                 />
@@ -268,7 +327,7 @@ function CreateSubAdmin() {
                 <Label htmlFor="state">État</Label>
                 <Select
                   name="state"
-                  value={formData.state}
+                  value={formData.address.state}
                   onValueChange={(value) => handleSelectChange("state", value)}
                 >
                   <SelectTrigger>
@@ -291,34 +350,38 @@ function CreateSubAdmin() {
                 <Input
                   id="zip"
                   name="zip"
-                  value={formData.zip}
+                  value={formData.address.zip}
                   onChange={handleChange}
-                  className={formErrors.zip ? "border-red-500" : ""}
+                  className={formErrors.address.zip ? "border-red-500" : ""}
                 />
-                {formErrors.zip && (
-                  <p className="text-red-500 text-sm">{formErrors.zip}</p>
+                {formErrors.address.zip && (
+                  <p className="text-red-500 text-sm">
+                    {formErrors.address.zip}
+                  </p>
                 )}
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="genre">Genre</Label>
+                <Label htmlFor="gender">gender</Label>
                 <Select
-                  name="genre"
-                  value={formData.genre}
-                  onValueChange={(value) => handleSelectChange("genre", value)}
+                  name="gender"
+                  value={formData.gender}
+                  onValueChange={(value) => handleSelectChange("gender", value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner le genre" />
+                    <SelectValue placeholder="Sélectionner le gender" />
                   </SelectTrigger>
                   <SelectContent>
-                    {genreOptions.map((option) => (
+                    {genderOptions.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                {formErrors.genre && (
-                  <p className="text-red-500 text-sm">{formErrors.genre}</p>
+
+                {formErrors.gender && (
+                  <p className="text-red-500 text-sm">{formErrors.gender}</p>
                 )}
               </div>
               <div className="space-y-2">

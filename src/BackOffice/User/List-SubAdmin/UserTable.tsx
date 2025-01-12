@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useMemo} from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   CheckCircle,
   XCircle,
@@ -8,8 +8,10 @@ import {
   ToggleRight,
   Search,
   ChevronDown,
+  Archive,
+  Trash2,
+  RefreshCw,
 } from "lucide-react";
-import { users, User } from "@/utils/mock-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -42,29 +44,43 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import {
+  useGetUsers,
+  useUpdateStatusUser,
+  useArchiveUser,
+} from "@/hooks/useUser";
 
 function UserTable() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(5);
-  const [statusUpdateUser, setStatusUpdateUser] = useState<User | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [searchFields, setSearchFields] = useState<string[]>([
+  const [statusUpdateUser, setStatusUpdateUser] = useState(null);
+  const [searchFields, setSearchFields] = useState([
     "username",
     "firstName",
     "lastName",
     "email",
   ]);
-  const [loading, setLoading] = useState(false);
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [showArchived, setShowArchived] = useState(false);
+
+  const { data: users = [], isLoading, isError } = useGetUsers();
+  const { mutate: updateUserStatus } = useUpdateStatusUser();
+  const { mutate: archiveUsers } = useArchiveUser();
 
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
       const searchRegex = new RegExp(searchTerm, "i");
-      return searchFields.some((field) =>
-        searchRegex.test(user[field as keyof User].toString())
+      const matchesSearch = searchFields.some((field) =>
+        searchRegex.test(user[field]?.toString() || "")
       );
+      return matchesSearch && (showArchived ? user.archived : !user.archived);
     });
-  }, [searchTerm, searchFields]);
+  }, [searchTerm, searchFields, users, showArchived]);
 
   const indexOfLastUser = currentPage * usersPerPage;
   const indexOfFirstUser = indexOfLastUser - usersPerPage;
@@ -77,16 +93,15 @@ function UserTable() {
   };
 
   const handleStatusChange = (
-    userId: string,
-    newStatus: "active" | "inactive"
+    username: string,
+    currentStatus: "actif" | "inactif"
   ) => {
-    setLoading(true);
-    setTimeout(() => {
-      console.log(`Updating user ${userId} status to ${newStatus}`);
-      setStatusUpdateUser(null);
-      setError(null);
-      setLoading(false);
-    }, 1000);
+    const newStatus = currentStatus === "actif" ? "inactif" : "actif";
+    updateUserStatus({
+      updatedUser: { status: newStatus },
+      username: username,
+    });
+    setStatusUpdateUser(null);
   };
 
   const handlePaginationChange = (newPage: number) => {
@@ -99,9 +114,43 @@ function UserTable() {
     );
   };
 
+  const handleSelectUser = (username: string) => {
+    setSelectedUsers((prev) =>
+      prev.includes(username)
+        ? prev.filter((u) => u !== username)
+        : [...prev, username]
+    );
+  };
+
+  const handleSelectAllUsers = () => {
+    if (selectedUsers.length === currentUsers.length) {
+      setSelectedUsers([]);
+    } else {
+      setSelectedUsers(currentUsers.map((user) => user.username));
+    }
+  };
+
+  const handleArchiveUsers = () => {
+    if (selectedUsers.length > 0) {
+      if (showArchived) {
+        // Implement delete logic
+        console.log(`Deleting users: ${selectedUsers.join(", ")}`);
+      } else {
+        archiveUsers(selectedUsers);
+      }
+      setSelectedUsers([]);
+    } else {
+      console.error("No users selected for action");
+    }
+  };
+
+  const handleRestoreUser = (username: string) => {
+    archiveUsers(username);
+  };
+
   return (
-    <Card className="w-full max-w-4xl mx-auto mt-8 p-4 sm:p-6 lg:p-8">
-      <div className="space-y-4">
+    <Card className="w-full max-w-7xl mx-auto my-8">
+      <div className="space-y-4 m-5">
         <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
           <div className="relative flex-grow w-full sm:w-auto">
             <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -148,29 +197,79 @@ function UserTable() {
               Clear
             </Button>
           )}
+          <Button
+            onClick={() => navigate("/create-sub-admin")}
+            className="w-full sm:w-auto"
+          >
+            Ajouter un utilisateur
+          </Button>
+          {selectedUsers.length > 0 && (
+            <Button
+              onClick={handleArchiveUsers}
+              className="w-full sm:w-auto"
+              variant="destructive"
+            >
+              {showArchived ? (
+                <>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Supprimer ({selectedUsers.length})
+                </>
+              ) : (
+                <>
+                  <Archive className="mr-2 h-4 w-4" />
+                  Archiver ({selectedUsers.length})
+                </>
+              )}
+            </Button>
+          )}
         </div>
 
-        {error && <div className="text-red-500 text-center">{error}</div>}
+        <div className="flex items-center space-x-2 mb-4">
+          <Switch
+            id="show-archived"
+            checked={showArchived}
+            onCheckedChange={setShowArchived}
+          />
+          <label htmlFor="show-archived">
+            {showArchived
+              ? "Afficher les utilisateurs archivés"
+              : "Afficher les utilisateurs actifs"}
+          </label>
+        </div>
+
+        {isError && (
+          <div className="text-red-500 text-center">Error fetching users!</div>
+        )}
 
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-[50px]">
+                  <Checkbox
+                    checked={selectedUsers.length === currentUsers.length}
+                    onCheckedChange={handleSelectAllUsers}
+                    aria-label="Sélectionner tous"
+                  />
+                </TableHead>
                 <TableHead className="w-[100px]">Nom d'utilisateur</TableHead>
                 <TableHead>Nom</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead className="hidden sm:table-cell">État</TableHead>
                 <TableHead className="hidden sm:table-cell">Genre</TableHead>
-                <TableHead className="hidden sm:table-cell">Numéro de téléphone</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  Téléphone
+                </TableHead>
+                <TableHead>Rôle</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading
+              {isLoading
                 ? Array.from({ length: usersPerPage }).map((_, index) => (
                     <TableRow key={index}>
-                      {Array.from({ length: 8 }).map((_, cellIndex) => (
+                      {Array.from({ length: 10 }).map((_, cellIndex) => (
                         <TableCell key={cellIndex}>
                           <Skeleton className="h-6 w-full" />
                         </TableCell>
@@ -178,26 +277,47 @@ function UserTable() {
                     </TableRow>
                   ))
                 : currentUsers.map((user) => (
-                    <TableRow key={user.id}>
+                    <TableRow
+                      key={user._id}
+                      className={user.archived ? "bg-gray-100" : ""}
+                    >
+                      <TableCell>
+                        <Checkbox
+                          checked={selectedUsers.includes(user.username)}
+                          onCheckedChange={() =>
+                            handleSelectUser(user.username)
+                          }
+                          aria-label={`Sélectionner ${user.username}`}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">
                         {user.username}
                       </TableCell>
                       <TableCell>{`${user.firstName} ${user.lastName}`}</TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        {user.state}
+                        {user.address.state}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        {user.genre}
+                        {user.gender}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {user.phone}
                       </TableCell>
                       <TableCell>
+                        <Badge
+                          variant={
+                            user.role === "sub-admin" ? "default" : "secondary"
+                          }
+                        >
+                          {user.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger>
-                              {user.status === "active" ? (
+                              {user.status === "actif" ? (
                                 <CheckCircle className="text-green-500" />
                               ) : (
                                 <XCircle className="text-red-500" />
@@ -205,9 +325,7 @@ function UserTable() {
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>
-                                {user.status === "active"
-                                  ? "Active"
-                                  : "Inactive"}
+                                {user.status === "actif" ? "Actif" : "Inactif"}
                               </p>
                             </TooltipContent>
                           </Tooltip>
@@ -218,76 +336,101 @@ function UserTable() {
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <Link to={`/profile-sub-admin/${user.id}`}>
+                                <Link
+                                  to={`/profile-sub-admin/${user.username}`}
+                                >
                                   <Button variant="ghost" size="icon">
                                     <Eye className="h-4 w-4" />
                                   </Button>
                                 </Link>
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>View Profile</p>
+                                <p>Voir le profil</p>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
 
-                          <Dialog>
+                          {user.archived ? (
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <DialogTrigger asChild>
-                                    <Button variant="ghost" size="icon">
-                                      {user.status === "active" ? (
-                                        <ToggleRight className="h-4 w-4" />
-                                      ) : (
-                                        <ToggleLeft className="h-4 w-4" />
-                                      )}
-                                    </Button>
-                                  </DialogTrigger>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleRestoreUser(user.username)
+                                    }
+                                  >
+                                    <RefreshCw className="h-4 w-4" />
+                                  </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>
-                                    {user.status === "active"
-                                      ? "Deactivate"
-                                      : "Activate"}{" "}
-                                    User
-                                  </p>
+                                  <p>Restaurer l'utilisateur</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
+                          ) : (
+                            <Dialog>
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <DialogTrigger asChild>
+                                      <Button variant="ghost" size="icon">
+                                        {user.status === "actif" ? (
+                                          <ToggleRight className="h-4 w-4" />
+                                        ) : (
+                                          <ToggleLeft className="h-4 w-4" />
+                                        )}
+                                      </Button>
+                                    </DialogTrigger>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>
+                                      {user.status === "actif"
+                                        ? "Désactiver"
+                                        : "Activer"}{" "}
+                                      l'utilisateur
+                                    </p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
 
-                            <DialogContent>
-                              <DialogHeader>
-                                <DialogTitle>Confirm Status Change</DialogTitle>
-                                <DialogDescription>
-                                  Are you sure you want to{" "}
-                                  {user.status === "active"
-                                    ? "deactivate"
-                                    : "activate"}{" "}
-                                  this user?
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="flex justify-end space-x-2">
-                                <Button
-                                  variant="outline"
-                                  onClick={() => setStatusUpdateUser(null)}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  onClick={() =>
-                                    handleStatusChange(
-                                      user.id,
-                                      user.status === "active"
-                                        ? "inactive"
-                                        : "active"
-                                    )
-                                  }
-                                >
-                                  Confirm
-                                </Button>
-                              </div>
-                            </DialogContent>
-                          </Dialog>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>
+                                    Confirmer le changement de statut
+                                  </DialogTitle>
+                                  <DialogDescription>
+                                    Êtes-vous sûr de vouloir{" "}
+                                    {user.status === "actif"
+                                      ? "désactiver"
+                                      : "activer"}{" "}
+                                    cet utilisateur ?
+                                  </DialogDescription>
+                                </DialogHeader>
+                                <div className="flex justify-end space-x-2">
+                                  <Button
+                                    variant="outline"
+                                    onClick={() => setStatusUpdateUser(null)}
+                                  >
+                                    Annuler
+                                  </Button>
+                                  <Button
+                                    onClick={() =>
+                                      handleStatusChange(
+                                        user.username,
+                                        user.status === "actif"
+                                          ? "inactif"
+                                          : "actif"
+                                      )
+                                    }
+                                  >
+                                    Confirmer
+                                  </Button>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

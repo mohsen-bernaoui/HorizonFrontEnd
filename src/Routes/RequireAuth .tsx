@@ -1,10 +1,10 @@
 import { Navigate } from "react-router-dom";
 
-const RequireAuth = ({ children, allowUnAuth = false }) => {
+const RequireAuth = ({ children }: { children: JSX.Element }) => {
   const token = localStorage.getItem("token"); // Check for the token in localStorage
 
   // If no token is found and the route requires authentication, redirect to the login page
-  if (!token && !allowUnAuth) {
+  if (!token) {
     return <Navigate to="/login" replace />;
   }
 
