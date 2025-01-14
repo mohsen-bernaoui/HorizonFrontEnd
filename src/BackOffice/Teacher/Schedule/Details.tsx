@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"; 
+} from "@/components/ui/table";
 import { useGetTeacherSchedule } from "@/hooks/useTeacher";
 
 export default function TeacherSchedule() {
@@ -16,8 +16,7 @@ export default function TeacherSchedule() {
   const { data: schedule, isLoading, isError } = useGetTeacherSchedule(userId);
   console.log("schedule", schedule);
 
-  if (isLoading) return <div>Loading...</div>;
-  if (isError) return <div>Error loading schedule</div>;
+
 
   const timePeriods = [
     "08:00 - 10:00",
@@ -87,16 +86,16 @@ export default function TeacherSchedule() {
             </TableHeader>
             <TableBody>
               {daysOfWeekInFrench.map((dayInFrench, index) => {
-                const englishDay = Object.keys(dayMap).find(
+                const englishDay = Object.keys(dayMap)?.find(
                   (key) => dayMap[key] === dayInFrench
                 );
-                const daySchedule = schedule.find((scheduleItem) =>
+                const daySchedule = schedule?.find((scheduleItem) =>
                   scheduleItem.days.some(
                     (dayItem) => dayItem.day === englishDay
                   )
                 );
                 const dayClasses = daySchedule
-                  ? daySchedule.days.find(
+                  ? daySchedule?.days?.find(
                       (dayItem) => dayItem.day === englishDay
                     )
                   : null;
@@ -106,7 +105,7 @@ export default function TeacherSchedule() {
                     <TableCell>{dayInFrench}</TableCell>
                     {timePeriods.map((timePeriod) => {
                       const timeSlot = dayClasses
-                        ? dayClasses.times.find(
+                        ? dayClasses?.times?.find(
                             (timeItem) =>
                               timeItem.start === timePeriod.split(" - ")[0]
                           )
@@ -162,6 +161,14 @@ export default function TeacherSchedule() {
                   </TableRow>
                 );
               })}
+              {/* Render empty cells if schedule is empty */}
+              {schedule?.length === 0 && (
+                <TableRow>
+                  <TableCell className="text-center" colSpan={timePeriods.length + 1}>
+                    Aucune donnée disponible
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

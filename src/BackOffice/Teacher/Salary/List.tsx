@@ -152,12 +152,7 @@ const SalaryList = () => {
           </div>
         )}
 
-        <Button
-          onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
-        >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
-        </Button>
+        
       </div>
 
       <SalaryFilterHeader
