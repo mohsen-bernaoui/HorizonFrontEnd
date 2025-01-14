@@ -6,11 +6,14 @@ import Dashboard from "@/BackOffice/Dashboard/Dashboard";
 import AppSidebar from "@/Sidebar/app-sidebar";
 import RequireAuth from "./RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
+import ClassList from "@/BackOffice/Class/List";
 import TeacheList from "@/BackOffice/Teacher/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
-import AjouterEnseignant from "@/BackOffice/Teacher/Add";
+import AjouterClasse from "@/BackOffice/Class/add";import AjouterEnseignant from "@/BackOffice/Teacher/Add";
 import UserDetails from "@/BackOffice/Student/Details";
-import TeacherDetails from "@/BackOffice/Teacher/Details";
+import ClassDetails from "@/BackOffice/Class/Details";
+import Etudentaffecter from "@/BackOffice/Class/etudentaffecter";
+import Schedule from "@/BackOffice/Class/emploidetemps";import TeacherDetails from "@/BackOffice/Teacher/Details";
 import SalaryList from "@/BackOffice/Teacher/Salary/List";
 import MainTeacherDetails from "@/BackOffice/Teacher/MainDetails";
 // Define your routes
@@ -75,6 +78,46 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <UserDetails />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ClassList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AjouterClasse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/details/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ClassDetails/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/etudentaffecter/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <Etudentaffecter/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/emploi/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <Schedule/>
             </RequireAuth>
         ),
       },

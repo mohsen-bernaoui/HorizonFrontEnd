@@ -105,3 +105,33 @@ export const useFetchStudents = (filters) => {
       }
     );
   };
+  export const useUnassignedStudents = () => {
+    return useQuery(
+      "unassignedStudents",
+      async () => {
+        const { data } = await axios.get(`${url}/getUnassignedStudent`);
+        return data;
+      },
+      {
+        onError: (error) => {
+          console.error("Erreur lors de la récupération des étudiants non assignés :", error);
+        },
+      }
+    );
+  };
+
+  export const useStudentsForClassEdit = (classId: string) => {
+    return useQuery(
+      ["studentsForClassEdit", classId],
+      async () => {
+        const { data } = await axios.get(`${url}/getunsAndassstudent/${classId}`); // Ajout du "/" avant ${classId}
+        return data;
+      },
+      {
+        enabled: !!classId, // Ne lance la requête que si classId est défini
+        onError: (error) => {
+          console.error("Erreur lors de la récupération des étudiants :", error);
+        },
+      }
+    );
+  };

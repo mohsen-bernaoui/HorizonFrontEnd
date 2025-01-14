@@ -76,9 +76,39 @@ const data = {
           icon: Users, // Icon added
         },
         {
+          title: "Classe",
+          url: "/Classe",
+        },
+        {
+          title: "Classe",
+          url: "/Classe",
+        },
+        {
           title: "Personnel",
           url: "#",
-          icon: Briefcase, // Icon added
+        },
+      ],
+    },
+    {
+      title: "Ressource",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Classe",
+          url: "/Classe",
+        },
+      ]
+    
+    },
+    {
+      title: "Models",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "Genesis",
+          url: "#",
         },
         {
           title: "Login",
