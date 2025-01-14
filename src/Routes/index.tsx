@@ -10,12 +10,14 @@ import ClassList from "@/BackOffice/Class/List";
 import TeacheList from "@/BackOffice/Teacher/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
 import AjouterClasse from "@/BackOffice/Class/add";import AjouterEnseignant from "@/BackOffice/Teacher/Add";
+import AjouterSalle from "@/BackOffice/Salle/addSalle"
 import UserDetails from "@/BackOffice/Student/Details";
 import ClassDetails from "@/BackOffice/Class/Details";
 import Etudentaffecter from "@/BackOffice/Class/etudentaffecter";
 import Schedule from "@/BackOffice/Class/emploidetemps";import TeacherDetails from "@/BackOffice/Teacher/Details";
 import SalaryList from "@/BackOffice/Teacher/Salary/List";
-import MainTeacherDetails from "@/BackOffice/Teacher/MainDetails";
+import MainTeacherDetails from "@/BackOffice/Teacher/MainDetails";import SalleList from "@/BackOffice/Salle/listSalle";
+import UpdateSalle from "@/BackOffice/Salle/EditSalle"
 // Define your routes
 const router = createBrowserRouter([
   {
@@ -55,6 +57,54 @@ const router = createBrowserRouter([
             <RequireAuth allowUnAuth={true}>
               <AjouterEtudiant />
             </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <SalleList/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/addSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <AjouterSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/UpdateSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <UpdateSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <SalleList/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/addSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <AjouterSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/UpdateSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <UpdateSalle/>
+          </RequireAuth>
         ),
       },
       {

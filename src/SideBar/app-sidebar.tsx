@@ -86,6 +86,10 @@ const data = {
           url: "/create-sub-admin",
           icon: UserPlus, // Icon added
         },
+        {
+          title: "Salles",
+          url: "/Salles",
+        },
       ],
     },
     {
