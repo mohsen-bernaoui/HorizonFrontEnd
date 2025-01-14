@@ -76,14 +76,6 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/Salles/UpdateSalle",
-        element: (
-          <RequireAuth allowUnAuth={true}>
-              <UpdateSalle/>
-          </RequireAuth>
-        ),
-      },
-      {
         path: "/Salles",
         element: (
           <RequireAuth allowUnAuth={true}>
