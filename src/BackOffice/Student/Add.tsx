@@ -1,0 +1,237 @@
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import * as z from 'zod'
+import { Button } from "@/components/ui/button"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useFormations } from '@/hooks/useFormation'
+import { useAddStudent } from '@/hooks/useStudent'
+import { useNavigate } from 'react-router-dom';
+import { statesOfTunisia } from "@/data/states-of-tunisia";
+
+const formSchema = z.object({
+    personalInfo: z.object({
+      firstName: z.string().min(2, { message: "Le prénom doit contenir au moins 2 caractères" }),
+      lastName: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères" }),
+      dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Format de date invalide" }),
+      address: z.object({
+        city: z.string().min(2, { message: "La ville est requise" }),
+        zip: z.string().regex(/^\d{4}$/, { message: "Code postal invalide" }),
+        state: z.string().min(2, { message: "La province est requise" }),
+      }),
+      phoneNumber: z.string().regex(/^(\+216|0)[1-9](\d{2}){4}$/, { message: "Numéro de téléphone invalide" }),
+      email: z.string().email({ message: "Adresse e-mail invalide" }),
+    }),
+    enrollmentInfo: z.object({
+      formationId: z.string().min(2, { message: "La formation est requise" }),
+    }),
+  });
+  
+
+export default function AjouterEtudiant() {
+    const { data:formations, error, isLoading } = useFormations();
+    const addStudentMutation = useAddStudent()
+    const navigate = useNavigate(); 
+    const form = useForm<z.infer<typeof formSchema>>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+          personalInfo: {
+            firstName: "",
+            lastName: "",
+            dateOfBirth: "",
+            address: {
+              city: "",
+              zip: "",
+              state: "",
+            },
+            phoneNumber: "",
+            email: "",
+          },
+          enrollmentInfo: {
+            formationId: "",
+          },
+        },
+      });
+      
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    
+    addStudentMutation.mutate(values, {
+      onSuccess: () => {
+        form.reset();
+        setTimeout(() => {
+            navigate('/Etudiants'); 
+          }, 2000);  
+      },
+      onError: (error) => {
+        console.error("Erreur lors de l'ajout de l'étudiant:", error)
+      },
+    })
+  }
+
+  return (
+    <div className="max-w-full mx-auto p-4 lg:p-6">
+      <h1 className="text-2xl font-bold mb-4 lg:mb-6 text-center">Ajouter un Étudiant</h1>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 lg:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="personalInfo.firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Prénom</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Prénom" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="personalInfo.lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nom</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nom" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="personalInfo.phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Numéro de Téléphone</FormLabel>
+                <FormControl>
+                  <Input placeholder="+21620020020" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="personalInfo.email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Adresse E-mail</FormLabel>
+                <FormControl>
+                  <Input type="email" placeholder="jean.dupont@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="personalInfo.dateOfBirth"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Date de Naissance</FormLabel>
+                <FormControl>
+                  <Input type="date" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+              control={form.control}
+              name="enrollmentInfo.formationId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Formation</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez une formation" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {isLoading && <SelectItem disabled>Chargement...</SelectItem>}
+                      {error && <SelectItem disabled>Erreur de chargement</SelectItem>}
+                      {formations?.map((formation) => (
+                        <SelectItem key={formation._id} value={formation._id}>
+                          {formation.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <FormField
+              control={form.control}
+              name="personalInfo.address.state"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Province</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez votre province" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {statesOfTunisia?.map((state) => (
+                        <SelectItem key={state.value} value={state.value}>
+                          {state.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="personalInfo.address.city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ville</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Tunis" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="personalInfo.address.zip"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Code Postal</FormLabel>
+                  <FormControl>
+                    <Input placeholder="0000" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+          </div>
+          <div className='w-full flex justify-center items-center'>
+          <Button type="submit" className="w-1/6">Ajouter l'Étudiant</Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  )
+}
+

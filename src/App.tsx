@@ -1,5 +1,6 @@
 import { RouterProvider } from "react-router-dom";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "react-hot-toast";
+
 import router from "./Routes";
 
 const App = () => {
