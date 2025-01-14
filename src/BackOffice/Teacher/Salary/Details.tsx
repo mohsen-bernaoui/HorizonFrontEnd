@@ -1,200 +1,171 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { useFetchSalaryById } from "@/hooks/useSalary";
 import React from "react";
 
 const Payslip = ({ isOpen, onClose, salaryId }) => {
   const { data: salary, isLoading, isError } = useFetchSalaryById(salaryId);
-
-  const { teacher, method, paymentDate, month, paid, details, dateCreated } =
-    salary;
-
-  const baseSalary = teacher?.hourlyRate * teacher?.hours;
+  const baseSalary =
+    salary?.teacherId?.salaryInfo?.hourlyRate *
+    salary?.teacherId?.salaryInfo?.workHours;
   const totalBonuses =
-    details?.bonuses.reduce((sum, bonus) => sum + bonus.amount, 0) || 0;
+    salary?.details?.bonuses.reduce((sum, bonus) => sum + bonus.amount, 0) || 0;
   const totalDeductions =
-    details?.deductions.reduce((sum, deduction) => sum + deduction.amount, 0) ||
-    0;
+    salary?.details?.deductions.reduce(
+      (sum, deduction) => sum + deduction.amount,
+      0
+    ) || 0;
   const totalSalary = baseSalary + totalBonuses - totalDeductions;
 
-  const formatDate = (date) =>
-    new Date(date).toLocaleDateString("fr-FR", {
-      year: "numeric",
-      month: "long",
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("fr-FR", {
       day: "numeric",
-    });
-
-  const formatMonthYear = (date) =>
-    new Date(date).toLocaleDateString("fr-FR", {
+      month: "short",
       year: "numeric",
-      month: "long",
     });
+  };
+
+  const formatDateToMonthYear = (date) => {
+    return new Date(date)
+      .toLocaleDateString("fr-FR", { year: "numeric", month: "short" })
+      .replace(".", "")
+      .toUpperCase();
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg mx-auto p-6 rounded-lg shadow-lg border border-gray-200 bg-white">
-        <Card className="max-w-3xl mx-auto border shadow-lg p-6">
-          <CardHeader>
-            <CardTitle className="text-center text-xl font-bold">
-              Payslip
-            </CardTitle>
-          </CardHeader>
+      <DialogContent className="max-w-md mx-auto p-3 rounded-md shadow border border-gray-200 bg-white text-sm">
+        <div className="mb-2">
+          <h2 className="text-base font-semibold">Informations Enseignant</h2>
+          <table className="w-full border-collapse border text-left text-xs">
+            <tbody>
+              <tr>
+                <td className="border px-2 py-1 font-medium">Nom</td>
+                <td className="border px-2 py-1">
+                  {salary?.teacherId?.personalInfo?.firstName}{" "}
+                  {salary?.teacherId?.personalInfo?.lastName}
+                </td>
+              </tr>
+              <tr>
+                <td className="border px-2 py-1 font-medium">Département</td>
+                <td className="border px-2 py-1">
+                  {salary?.teacherId?.employmentInfo?.formation?.name}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          <CardContent>
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Teacher Information</h2>
-              <table className="w-full border-collapse border border-gray-300 text-left mt-2">
-                <tbody>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Name
-                    </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {teacher?.firstName} {teacher?.lastName}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Department
-                    </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {teacher?.department}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+        <div className="mb-2">
+          <h2 className="text-base font-semibold">Détails du Salaire</h2>
+          <table className="w-full border-collapse border text-left text-xs">
+            <tbody>
+              <tr>
+                <td className="border px-2 py-1 font-medium">Mois</td>
+                <td className="border px-2 py-1">
+                  {formatDateToMonthYear(salary?.month)}
+                </td>
+              </tr>
+              <tr>
+                <td className="border px-2 py-1 font-medium">
+                  Date de paiement
+                </td>
+                <td className="border px-2 py-1">
+                  {salary?.paymentDate
+                    ? formatDate(salary?.paymentDate)
+                    : "N/A"}
+                </td>
+              </tr>
+              <tr>
+                <td className="border px-2 py-1 font-medium">
+                  Méthode de paiement
+                </td>
+                <td className="border px-2 py-1">{salary?.method}</td>
+              </tr>
+              <tr>
+                <td className="border px-2 py-1 font-medium">Statut</td>
+                <td
+                  className={`border px-2 py-1 ${
+                    new Date(salary?.paymentDate) < new Date()
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
+                >
+                  {new Date(salary?.paymentDate) < new Date()
+                    ? "Payé"
+                    : "Non payé"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Salary Details</h2>
-              <table className="w-full border-collapse border border-gray-300 text-left mt-2">
-                <tbody>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Month
+        <div>
+          <h2 className="text-base font-semibold">Détails du Paiement</h2>
+          <table className="w-full border-collapse border text-left text-xs">
+            <thead>
+              <tr>
+                <th className="border px-2 py-1">Catégorie</th>
+                <th className="border px-2 py-1">Détails</th>
+                <th className="border px-2 py-1">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="border px-2 py-1 font-medium">
+                  Salaire de base
+                </td>
+                <td className="border px-2 py-1"></td>
+                <td className="border px-2 py-1">{baseSalary} DT</td>
+              </tr>
+              {salary?.details?.bonuses?.length ? (
+                salary.details.bonuses.map((bonus, index) => (
+                  <tr key={index}>
+                    <td className="border px-2 py-1">
+                      {index === 0 && "Primes"}
                     </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {formatMonthYear(month)}
-                    </td>
+                    <td className="border px-2 py-1">{bonus.reason}</td>
+                    <td className="border px-2 py-1">{bonus.amount} DT</td>
                   </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Payment Date
+                ))
+              ) : (
+                <tr>
+                  <td className="border px-2 py-1" colSpan="3">
+                    Aucune prime disponible.
+                  </td>
+                </tr>
+              )}
+              {salary?.details?.deductions?.length ? (
+                salary.details.deductions.map((deduction, index) => (
+                  <tr key={index}>
+                    <td className="border px-2 py-1">
+                      {index === 0 && "Déductions"}
                     </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {paymentDate ? formatDate(paymentDate) : "N/A"}
-                    </td>
+                    <td className="border px-2 py-1">{deduction.reason}</td>
+                    <td className="border px-2 py-1">{deduction.amount} DT</td>
                   </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Base Salary
-                    </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {baseSalary} DT
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Method
-                    </td>
-                    <td className="border border-gray-300 px-4 py-2">
-                      {method}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Status
-                    </td>
-                    <td
-                      className={`border border-gray-300 px-4 py-2 ${
-                        paid ? "text-green-600" : "text-red-600"
-                      }`}
-                    >
-                      {paid ? "Paid" : "Unpaid"}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                ))
+              ) : (
+                <tr>
+                  <td className="border px-2 py-1" colSpan="3">
+                    Aucune déduction disponible.
+                  </td>
+                </tr>
+              )}
+              <tr>
+                <td className="border px-2 py-1 font-medium" colSpan="2">
+                  Salaire total
+                </td>
+                <td className="border px-2 py-1 font-bold">{totalSalary} DT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-            {details && (
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold">Additional Details</h2>
-                <table className="w-full border-collapse border border-gray-300 text-left mt-2">
-                  <thead>
-                    <tr>
-                      <th className="border border-gray-300 px-4 py-2">Type</th>
-                      <th className="border border-gray-300 px-4 py-2">
-                        Reason
-                      </th>
-                      <th className="border border-gray-300 px-4 py-2">
-                        Amount
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {details.bonuses.map((bonus, index) => (
-                      <tr key={`bonus-${index}`}>
-                        <td className="border border-gray-300 px-4 py-2">
-                          Bonus
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {bonus.reason}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {bonus.amount} DT
-                        </td>
-                      </tr>
-                    ))}
-                    {details.deductions.map((deduction, index) => (
-                      <tr key={`deduction-${index}`}>
-                        <td className="border border-gray-300 px-4 py-2">
-                          Deduction
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {deduction.reason}
-                        </td>
-                        <td className="border border-gray-300 px-4 py-2">
-                          {deduction.amount} DT
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold">Total Salary</h2>
-              <table className="w-full border-collapse border border-gray-300 text-left mt-2">
-                <tbody>
-                  <tr>
-                    <td className="border border-gray-300 px-4 py-2 font-medium">
-                      Total Salary
-                    </td>
-                    <td className="border border-gray-300 px-4 py-2 font-bold">
-                      {totalSalary} DT
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-
-          <CardFooter className="text-center text-sm text-gray-500">
-            <p>Date Created: {formatDate(dateCreated)}</p>
-          </CardFooter>
-        </Card>
-        <DialogFooter className="flex justify-end space-x-3">
-        <Button
-            className="bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-md px-4 py-2"
+        <DialogFooter className="flex justify-end mt-2">
+          <Button
+            className="bg-gray-100 text-gray-700 hover:bg-gray-200 rounded px-3 py-1 text-xs"
             onClick={onClose}
           >
             Fermer

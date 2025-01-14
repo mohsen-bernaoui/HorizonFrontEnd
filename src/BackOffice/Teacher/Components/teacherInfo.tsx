@@ -130,7 +130,6 @@ export function TeacherInfo() {
             </div>
             <Separator />
 
-            {/* Statistics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="flex flex-col items-center p-2 bg-muted rounded-lg">
                 <Clock className="h-5 w-5 mb-1" />
@@ -173,12 +172,14 @@ export function TeacherInfo() {
               </div>
             </div>
           </div>
-          <Button
+          <div className="flex justify-end mt-4">
+            <Button
               onClick={handleUpdate}
               className="flex items-center justify-center px-4 py-2 rounded-md bg-green-800 text-white shadow hover:bg-green-700"
             >
               <span>Modifier</span>
             </Button>
+          </div>
         </CardContent>
       </Card>
 

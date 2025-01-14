@@ -32,6 +32,7 @@ import {
   Archive,
   ChevronDown,
   Filter,
+  CalendarCheck2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -127,6 +128,9 @@ const teacherList = () => {
   };
   const handleViewSalary = (teacherId) => {
     navigate(`/Enseignant/details/${teacherId}?action=salary`);
+  };
+  const handleViewSchedule = (teacherId) => {
+    navigate(`/Enseignant/details/${teacherId}?action=schedule`);
   };
 
   const handleDeleteClick = () => {
@@ -269,7 +273,6 @@ const teacherList = () => {
                       >
                         <User />
                         <span>Information Personnelles</span>
-                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
 
@@ -278,14 +281,13 @@ const teacherList = () => {
                       >
                         <CreditCard />
                         <span>Salaire</span>
-                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
 
-                      <DropdownMenuItem>
-                        <ClipboardList />
-                        <span>Détails Enseignant</span>
-                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                      <DropdownMenuItem
+                      onClick={() => handleViewSchedule(teacher._id)}>
+                        <CalendarCheck2 />
+                        <span>Emploi de Temps</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuSeparator />
@@ -293,7 +295,6 @@ const teacherList = () => {
                       <DropdownMenuItem>
                         <FileStack />
                         <span>Documents</span>
-                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
                   </DropdownMenuContent>

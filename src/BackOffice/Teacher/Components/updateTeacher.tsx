@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
@@ -88,7 +88,7 @@ const formSchema = z.object({
 const UpdateTeacherModal = ({ isOpen, onClose }) => {
   const { userId } = useParams();
   const { data: teacher } = useGetTeacherById(userId);
-
+  const [teacherData, setTeacherData] = useState(null);
   const { data: formations, error, isLoading } = useFormations();
   const {
     data: courses,
@@ -100,22 +100,22 @@ const UpdateTeacherModal = ({ isOpen, onClose }) => {
     resolver: zodResolver(formSchema),
     defaultValues: {
       personalInfo: {
-        firstName: "",
-        lastName: "",
-        dateOfBirth: "",
+        firstName: undefined,
+        lastName: undefined,
+        dateOfBirth: undefined,
         address: {
-          city: "",
-          zip: "",
-          state: "",
+          city: undefined,
+          zip: undefined,
+          state: undefined,
         },
-        phoneNumber: "",
-        email: "",
+        phoneNumber: undefined,
+        email: undefined,
       },
       employmentInfo: {
-        formation: "",
-        course: "",
-        hireDate: "",
-        employmentType: "",
+        formation: undefined,
+        course: undefined,
+        hireDate: undefined,
+        employmentType: undefined,
       },
       salaryInfo: {
         hourlyRate: undefined,
@@ -128,40 +128,46 @@ const UpdateTeacherModal = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (teacher) {
+      setTeacherData(teacher);
+    }
+  }, [teacher]);
+  useEffect(() => {
+    if (teacherData) {
+      console.log("teacher", teacherData)
       form.reset({
         personalInfo: {
-          firstName: teacher.personalInfo.firstName || "",
-          lastName: teacher.personalInfo.lastName || "",
-          dateOfBirth: teacher.personalInfo.dateOfBirth
-            ? new Date(teacher.personalInfo.dateOfBirth).toISOString().split("T")[0]
-            : "", // Ensure date format is correct
+          firstName: teacherData?.personalInfo?.firstName || undefined,
+          lastName: teacherData?.personalInfo?.lastName || undefined,
+          dateOfBirth: teacherData?.personalInfo?.dateOfBirth
+            ? new Date(teacherData?.personalInfo?.dateOfBirth).toISOString().split("T")[0]
+            : undefined,
           address: {
-            city: teacher.personalInfo.address.city || "",
-            zip: teacher.personalInfo.address.zip || "",
-            state: teacher.personalInfo.address.state || "",
+            city: teacherData?.personalInfo?.address.city || undefined,
+            zip: teacherData?.personalInfo?.address.zip || undefined,
+            state: teacherData?.personalInfo?.address.state || undefined,
           },
-          phoneNumber: teacher.personalInfo.phoneNumber || "",
-          email: teacher.personalInfo.email || "",
+          phoneNumber: teacherData?.personalInfo?.phoneNumber || undefined,
+          email: teacherData?.personalInfo?.email || undefined,
         },
         employmentInfo: {
-          formation: teacher.employmentInfo.formation?._id || "",
-          course: teacher.employmentInfo.course?._id || "",
-          hireDate: teacher.employmentInfo.hireDate
-            ? new Date(teacher.employmentInfo.hireDate).toISOString().split("T")[0]
-            : "", // Ensure date format is correct
-          employmentType: teacher.employmentInfo.employmentType || "",
+          formation: teacherData?.employmentInfo?.formation?._id || undefined,
+          course: teacherData?.employmentInfo?.course?._id || undefined,
+          hireDate: teacherData?.employmentInfo?.hireDate
+            ? new Date(teacherData?.employmentInfo?.hireDate).toISOString().split("T")[0]
+            : undefined,
+          employmentType: teacher.employmentInfo.employmentType || undefined,
         },
         salaryInfo: {
-          hourlyRate: teacher.salaryInfo?.hourlyRate || undefined,
-          workHours: teacher.salaryInfo?.workHours || undefined,
+          hourlyRate: teacherData?.salaryInfo?.hourlyRate || undefined,
+          workHours: teacherData?.salaryInfo?.workHours || undefined,
         },
       });
     }
-  }, [teacher, form]);
-
+  }, [teacherData, form]);
   const { mutateAsync } = useEditTeacher(teacher?._id);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    
     console.log("values",values);
 
     const updatedTeacherData = {
@@ -485,7 +491,7 @@ const UpdateTeacherModal = ({ isOpen, onClose }) => {
             {/* Submit Button */}
             <div className="col-span-1 lg:col-span-2 flex justify-center items-center mt-6">
               <Button type="submit" className="w-1/6">
-                Ajouter l'Enseignant
+                Mettre à Jour
               </Button>
             </div>
           </form>
