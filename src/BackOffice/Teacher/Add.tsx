@@ -23,6 +23,7 @@ import { useFormations } from "@/hooks/useFormation";
 import { useAddTeacher } from "@/hooks/useTeacher";
 import { useNavigate } from "react-router-dom";
 import { statesOfTunisia } from "@/data/states-of-tunisia";
+import { useCourses } from "@/hooks/useCourse";
 
 const formSchema = z.object({
   personalInfo: z.object({
@@ -49,11 +50,12 @@ const formSchema = z.object({
     formation: z
       .string()
       .min(1, { message: "Au moins une formation est requise" }),
+    course: z.string().min(1, { message: "Au moins une matiere est requise" }),
     hireDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Format de date invalide" }),
     employmentType: z.enum(
-      ["Full-time", "Part-time", "Contract", "Seasonal", "Intern", "Freelance"],
+      ["Temps Plein", "Temps Partiel", "Contractuel", "Saisonnier", "Stagiaire", "Freelance"],
       { message: "Type d'emploi invalide" }
     ),
   }),
@@ -72,6 +74,7 @@ const formSchema = z.object({
 
 export default function AjouterEnseignant() {
   const { data: formations, error, isLoading } = useFormations();
+  const { data: courses, error: errorCourses, isLoading: isLoadingCourses } = useCourses();
   const addTeacherMutation = useAddTeacher();
   const navigate = useNavigate();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -91,6 +94,7 @@ export default function AjouterEnseignant() {
       },
       employmentInfo: {
         formation: "",
+        course: "",
         hireDate: "",
         employmentType: "",
       },
@@ -118,7 +122,7 @@ export default function AjouterEnseignant() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-4 lg:p-6">
+    <div className="max-w-6xl mx-auto p-4 lg:p-6 bg-white rounded-md shadow-lg">
       <h1 className="text-2xl font-bold mb-6 text-center">
         Ajouter un Enseignant
       </h1>
@@ -298,6 +302,39 @@ export default function AjouterEnseignant() {
             />
             <FormField
               control={form.control}
+              name="employmentInfo.course"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Matiere</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez une matiere" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {isLoadingCourses && (
+                        <SelectItem disabled>Chargement...</SelectItem>
+                      )}
+                      {errorCourses && (
+                        <SelectItem disabled>Erreur de chargement</SelectItem>
+                      )}
+                      {courses?.map((course) => (
+                        <SelectItem key={course._id} value={course._id}>
+                          {course.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="employmentInfo.hireDate"
               render={({ field }) => (
                 <FormItem>
@@ -325,11 +362,11 @@ export default function AjouterEnseignant() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Full-time">Temps Plein</SelectItem>
-                      <SelectItem value="Part-time">Temps Partiel</SelectItem>
-                      <SelectItem value="Contract">Contractuel</SelectItem>
-                      <SelectItem value="Seasonal">Saisonnier</SelectItem>
-                      <SelectItem value="Intern">Stagiaire</SelectItem>
+                      <SelectItem value="Temps Plein">Temps Plein</SelectItem>
+                      <SelectItem value="Temps Partiel">Temps Partiel</SelectItem>
+                      <SelectItem value="Contractuel">Contractuel</SelectItem>
+                      <SelectItem value="Saisonnier">Saisonnier</SelectItem>
+                      <SelectItem value="Stagiaire">Stagiaire</SelectItem>
                       <SelectItem value="Freelance">Freelance</SelectItem>
                     </SelectContent>
                   </Select>

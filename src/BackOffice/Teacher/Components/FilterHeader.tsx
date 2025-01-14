@@ -1,56 +1,58 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { MultiSelect } from "@/components/ui/multi-select";
-import { useFetchTeachers } from "@/hooks/useTeacher";
+import { statesOfTunisia } from "@/data/states-of-tunisia";
+import { useFormations } from "@/hooks/useFormation";
+import { useCourses } from "@/hooks/useCourse";
 
 interface FilterHeaderProps {
   filters: {
     state: string[];
     formation: string[];
-    classId: string[];
+    course: string[];
   };
   onApplyFilters: (appliedFilters: {
     state?: string[];
     formation?: string[];
-    classId?: string[];
+    course?: string[];
   }) => void;
-  isCollapsed: boolean; 
+  isCollapsed: boolean;
 }
 
 const FilterHeader: React.FC<FilterHeaderProps> = ({
   filters,
   onApplyFilters,
-  isCollapsed 
+  isCollapsed,
 }) => {
   const [localFilters, setLocalFilters] = React.useState(filters);
 
-  const { data: formations } = useFetchTeachers();
-  const classes = ["State 1", "State 2", "State 3"];
-  const states = ["State 1", "State 2", "State 3"];
+  const { data: formations } = useFormations();
+  const { data: courses } = useCourses();
 
-  const handleFilterChange = (key: keyof typeof localFilters, value: string[]) => {
+  const handleFilterChange = (
+    key: keyof typeof localFilters,
+    value: string[]
+  ) => {
     setLocalFilters((prevFilters) => ({ ...prevFilters, [key]: value }));
   };
 
   return (
     <div className="mb-4">
-      
       {!isCollapsed && (
         <div className="p-4 bg-gray-50 rounded-lg shadow-sm grid gap-4 md:grid-cols-3">
-          {/* State Filter */}
           <div>
             <label className="block mb-2 text-sm font-medium text-gray-700">
               États
             </label>
             <MultiSelect
-              options={states.map((state) => ({ label: state, value: state }))}
+              options={statesOfTunisia}
               defaultValue={localFilters.state}
-              onValueChange={(selected) => handleFilterChange("state", selected)}
+              onValueChange={(selected) =>
+                handleFilterChange("state", selected)
+              }
               placeholder="Sélectionnez les états"
             />
           </div>
-
-          {/* Formation Filter */}
           <div>
             <label className="block mb-2 text-sm font-medium text-gray-700">
               Formations
@@ -69,26 +71,24 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
               placeholder="Sélectionnez les formations"
             />
           </div>
-
-          {/* Class Filter */}
           <div>
             <label className="block mb-2 text-sm font-medium text-gray-700">
-              Classes
+              Matieres
             </label>
             <MultiSelect
               options={
-                classes?.map((classData) => ({
-                  label: classData,
-                  value: classData,
+                courses?.map((course) => ({
+                  label: course.name,
+                  value: course._id,
                 })) || []
               }
-              defaultValue={localFilters.classId}
-              onValueChange={(selected) => handleFilterChange("classId", selected)}
-              placeholder="Sélectionnez les classes"
+              defaultValue={localFilters.course}
+              onValueChange={(selected) =>
+                handleFilterChange("course", selected)
+              }
+              placeholder="Sélectionnez les matieres"
             />
           </div>
-
-          {/* Apply Filters Button */}
           <div className="col-span-full text-right">
             <Button
               className=" text-white"

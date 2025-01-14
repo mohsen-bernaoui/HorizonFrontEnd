@@ -15,23 +15,23 @@ import {
   PaginationNext,
   PaginationEllipsis,
 } from "@/components/ui/pagination";
-import { useFetchTeachers } from "@/hooks/useTeacher";
+import { useDeleteTeacher, useFetchTeachers } from "@/hooks/useTeacher";
 import { Checkbox } from "@/components/ui/checkbox";
 import useDebounce from "@/hooks/useDebounce"; // Import the useDebounce hook
 import { Button } from "@/components/ui/button";
-import FilterHeader from "../Student/Components/FilterHeader";
+import FilterHeader from "./Components/FilterHeader";
 import { useNavigate } from "react-router-dom";
 import {
   CreditCard,
   User,
   EllipsisVertical,
   ClipboardList,
-  FolderOpen,
-  CalendarX,
-  Star,
-  FileText,
-  Award,
   FileStack,
+  UserPlus,
+  UserX,
+  Archive,
+  ChevronDown,
+  Filter,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -39,28 +39,27 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import DeleteConfirmationDialog from "./Components/DeleteConfirmationModal";
 
 const teacherList = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
-  const [selectedteachers, setSelectedTeachers] = React.useState<string[]>([]); // track selected teachers
+  const [selectedteachers, setSelectedTeachers] = React.useState<string[]>([]); 
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filters, setFilters] = React.useState({
     query: "",
     state: "",
     formation: "",
-    classId: "",
+    course: "",
     sortBy: "",
   });
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [teachersToDelete, setTeachersToDelete] = React.useState([]);
 
   const navigate = useNavigate();
 
@@ -72,6 +71,9 @@ const teacherList = () => {
   });
   const totalPages = Math.ceil(data?.length / itemsPerPage);
 
+    const { mutate: deleteTeacher } = useDeleteTeacher();
+  
+
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
@@ -82,8 +84,6 @@ const teacherList = () => {
     currentPage * itemsPerPage
   );
 
-  if (isLoading) return <div>Recherche d'enseignant...</div>;
-  if (error) return <div>Erreur lors de la recherche d'enseignants</div>;
 
   const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
     setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
@@ -129,28 +129,79 @@ const teacherList = () => {
     navigate(`/Enseignant/details/${teacherId}?action=salary`);
   };
 
+  const handleDeleteClick = () => {
+    setTeachersToDelete(selectedteachers);
+    setIsDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      for (const teacherId of selectedteachers) {
+        
+        await deleteTeacher(teacherId); 
+      }
+      setTeachersToDelete([]); 
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error deleting teachers:", error);
+    }
+  };
+
+
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
-      <div className="text-center text-xl font-semibold">
+    <div className="mx-auto mb-12 py-4 px-6 bg-white rounded-md max-w-7xl">
+      <div className="text-center mb-4 text-xl font-semibold">
         Liste des enseignants
       </div>
 
-      <div className="mb-2 justify-between gap-x-20 flex">
+      <div className="mb-4 flex items-center justify-between gap-4 rounded-lg shadow-md p-2 border">
         <input
           type="text"
           placeholder="Rechercher..."
-          className="border p-2 rounded"
+          className="flex-1 w-2/5 border p-2 rounded-md shadow-sm focus:outline-none focus:ring focus:ring-blue-200"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <Button className="w-1/6" onClick={redirectToAddTeacher}>
-          Ajouter un Enseignant
+        <Button
+          className="w-1/5 flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white shadow hover:bg-blue-700"
+          onClick={redirectToAddTeacher}
+        >
+          <UserPlus />
+          <span>Ajouter un Enseignant</span>
         </Button>
+
+        {selectedteachers.length > 0 && (
+          <div className="flex gap-2">
+            <Button
+            onClick={handleDeleteClick}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-red-600 text-white shadow hover:bg-red-700"
+            >
+              <UserX />
+              <span>Supprimer</span>
+            </Button>
+
+            <Button
+              onClick={() => {
+                console.log("Archive students:", selectedteachers);
+              }}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
+            >
+              <Archive />
+              <span>Archiver</span>
+            </Button>
+          </div>
+        )}
         <Button
           onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
+          className="w-1/8 flex items-center justify-center px-4 py-2 rounded-md bg-gray-200 text-gray-700 shadow hover:bg-gray-300"
         >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+          <Filter />
+          Filters
+          <ChevronDown
+            className={` transition-transform ${
+              isCollapsed ? "rotate-180" : ""
+            }`}
+          />{" "}
         </Button>
       </div>
       <FilterHeader
@@ -158,6 +209,7 @@ const teacherList = () => {
         onApplyFilters={handleApplyFilters}
         isCollapsed={isCollapsed}
       />
+       <div className=" rounded-lg border shadow-md">
       <Table>
         <thead>
           <TableRow>
@@ -171,6 +223,7 @@ const teacherList = () => {
             <TableHead>Nom</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Formation</TableHead>
+            <TableHead>Matiere</TableHead>
             <TableHead>Date d'Embauche</TableHead>
           </TableRow>
         </thead>
@@ -192,6 +245,7 @@ const teacherList = () => {
               </TableCell>
               <TableCell>{teacher?.personalInfo?.email}</TableCell>
               <TableCell>{teacher?.employmentInfo?.formation.name}</TableCell>
+              <TableCell>{teacher?.employmentInfo?.course?.name}</TableCell>
               <TableCell>
                 {formatDate(teacher?.employmentInfo?.hireDate)}
               </TableCell>
@@ -249,7 +303,7 @@ const teacherList = () => {
           ))}
         </TableBody>
       </Table>
-      <div className="w-full flex justify-center items-center bg-gray-50 py-4">
+      <div className="w-full flex justify-center items-center bg-gray-50 py-4 border-t">
         <Pagination>
           <PaginationContent>
             <PaginationPrevious
@@ -280,6 +334,15 @@ const teacherList = () => {
           </PaginationContent>
         </Pagination>
       </div>
+      </div>
+      <DeleteConfirmationDialog
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+        selectedTeachers={teachersToDelete.map((id) =>
+          data.find((teacher) => teacher._id === id)
+        )}
+      />
     </div>
   );
 };

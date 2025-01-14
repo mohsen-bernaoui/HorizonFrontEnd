@@ -79,8 +79,6 @@ export default function TeacherDetails() {
   useEffect(() => {
     if (user && user.personalInfo?.dateOfBirth) {
       const formattedDate = new Date(user.personalInfo.dateOfBirth);
-
-      // Check if the date is valid
       if (!isNaN(formattedDate.getTime())) {
         form.reset({
           personalInfo: {

@@ -4,17 +4,22 @@ import toast from "react-hot-toast";
 
 const url = "http://localhost:3000/teacher";
 
-export const useFetchTeachers = (filters: {
-  query?: string;
-  sortBy?: string;
-  // Add other filter properties as needed
-}) => {
+export const useFetchTeachers = (filters) => {
   return useQuery({
     queryKey: ["teachers", filters],
     queryFn: async () => {
       let queryString = '';
       if (filters.query) {
         queryString += `&search=${encodeURIComponent(filters.query)}`;
+      }
+      if (filters.state) {
+        queryString += `&state=${encodeURIComponent(filters.state)}`;
+      }
+        if (filters.formation) {
+        queryString += `&formation=${filters.formation}`;
+      }
+      if (filters.course) {
+        queryString += `&course=${filters.course}`;
       }
       if (filters.sortBy) {
         queryString += `&sortBy=${filters.sortBy}`;
@@ -76,6 +81,27 @@ export const useEditTeacher = (id) => {
       onError: (error) => {
         console.error("Error updating Teacher:", error);
         toast.error("Erreur lors de la mise à jour de l'enseignant.");
+      },
+    }
+  );
+};
+
+export const useDeleteTeacher = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async (id) => {
+      const { data } = await axios.delete(`${url}/delete/${id}`);
+      return data;
+    },
+    {
+      onSuccess: () => {
+        toast.success("Enseignant supprimé avec succès !");
+        queryClient.invalidateQueries(["teachers"]);
+      },
+      onError: (error) => {
+        console.error("Error deleting student:", error);
+        toast.error("Erreur lors de la suppression de l'Enseignant.");
       },
     }
   );

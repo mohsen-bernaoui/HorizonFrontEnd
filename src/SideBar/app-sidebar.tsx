@@ -3,14 +3,19 @@ import {
   AudioWaveform,
   BookOpen,
   Bot,
+  Briefcase,
   ChevronsUpDown,
   Command,
   Frame,
   GalleryVerticalEnd,
+  LogIn,
   Map,
   PieChart,
   Settings2,
   SquareTerminal,
+  User,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import {
   Breadcrumb,
@@ -63,44 +68,33 @@ const data = {
         {
           title: "Étudiants",
           url: "/Etudiants",
+          icon: User, // Icon added
         },
         {
           title: "Enseignants",
           url: "/Enseignant",
+          icon: Users, // Icon added
         },
         {
           title: "Personnel",
           url: "#",
+          icon: Briefcase, // Icon added
         },
         {
           title: "Login",
           url: "/login",
+          icon: LogIn, // Icon added
         },
         {
           title: "Create sub admin",
           url: "/create-sub-admin",
+          icon: UserPlus, // Icon added
         },
       ],
     },
   ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: Map,
-    },
-  ],
 };
+
 
 function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useLocation();
@@ -108,31 +102,9 @@ function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <SidebarProvider>
       {/* Sidebar */}
-      <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <SidebarMenuButton
-                    size="lg"
-                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                  >
-                    <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"></div>
-                    <div className="grid flex-1 text-left text-sm leading-tight">
-                      <h2 className="text-lg font-semibold">
-                        Bienvenue, {data.user.name} !
-                      </h2>
-                      <p className="text-sm">Explorez votre tableau de bord</p>
-                    </div>
-                    <ChevronsUpDown className="ml-auto" />
-                  </SidebarMenuButton>
-                </DropdownMenuTrigger>
-              </DropdownMenu>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarHeader>
-        <SidebarContent className="mt-4">
+      <Sidebar collapsible="icon" {...props} >
+       
+        <SidebarContent className="mt-20">
           <NavMain items={data.navMain} />
         </SidebarContent>
         <SidebarFooter>
@@ -143,9 +115,7 @@ function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
       {/* Main Content Area */}
       <SidebarInset>
-        {/* Top Navbar */}
         <header className="flex h-26 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          {/* Logo */}
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
           </div>

@@ -26,6 +26,8 @@ import {
   ClipboardList,
   FileStack,
   UserPlus,
+  UserX,
+  Archive,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -38,8 +40,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import SalaryFilterHeader from "./Components/SalaryFilterHeader";
-import { useFetchSalariesByTeacher } from "@/hooks/useSalary";
+import { useDeleteSalary, useFetchSalariesByTeacher } from "@/hooks/useSalary";
 import AddSalaryModal from "./Add";
+import DeleteSalaryConfirmationDialog from "./Components/DeleteConfirmationModal";
 
 const SalaryList = () => {
   const { userId } = useParams();
@@ -53,10 +56,13 @@ const SalaryList = () => {
     paymentMethod: [],
     isPaid: false,
   });
+  const [salariesToDelete, setSalariesToDelete] = React.useState([]);
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
   const navigate = useNavigate();
 
   const { data, error, isLoading } = useFetchSalariesByTeacher(userId);
+  const {mutate: deleteSalary} = useDeleteSalary();
   const totalPages = Math.ceil(data?.length / itemsPerPage);
 
   const handlePageChange = (page: number) => {
@@ -69,8 +75,6 @@ const SalaryList = () => {
     currentPage * itemsPerPage
   );
 
-  if (isLoading) return <div>Recherche des salaires...</div>;
-  if (error) return <div>Erreur lors de la recherche des salaires</div>;
 
   const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
     setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
@@ -87,7 +91,7 @@ const SalaryList = () => {
     return new Intl.DateTimeFormat("fr-FR", options).format(date);
   };
 
-  const handleTeacherSelect = (salaryId: string) => {
+  const handleSalarySelect = (salaryId: string) => {
     setSelectedSalaries((prevSelected) => {
       if (prevSelected.includes(salaryId)) {
         return prevSelected.filter((id) => id !== salaryId);
@@ -105,6 +109,28 @@ const SalaryList = () => {
       setSelectedSalaries(allsalariesIds || []);
     }
   };
+
+  const handleDeleteClick = () => {
+    setSalariesToDelete(selectedSalaries);
+    setIsDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      for (const salaryId of selectedSalaries) {
+        
+        await deleteSalary(salaryId); 
+      }
+      setSalariesToDelete([]); 
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error deleting salaries:", error);
+    }
+  };
+
+
+
+
   function formatDateToMonthYear(date) {
     const options = { year: "numeric", month: "long" };
     let formattedDate = new Date(date).toLocaleDateString("fr-FR", options);
@@ -113,24 +139,48 @@ const SalaryList = () => {
     return formattedDate.replace(" ", ", ");
   }
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
+    <div className="mx-auto mb-12 py-4 px-6 bg-white rounded-md max-w-7xl">
       <div className="text-center text-xl font-semibold">
         Liste des salaires
       </div>
-      <div className="mb-2 justify-between gap-x-20 flex">
-        <AddSalaryModal />
-        <Button
-          onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
-        >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
-        </Button>
-      </div>
+      <div className="mb-4 flex items-end justify-between gap-4 rounded-lg shadow-md p-2 border">
+  <AddSalaryModal />
+  {selectedSalaries.length > 0 && (
+    <div className="flex gap-2 justify-end">
+      <Button
+        onClick={handleDeleteClick}
+        className="flex items-center justify-center px-4 py-2 rounded-md bg-red-600 text-white shadow hover:bg-red-700"
+      >
+        <UserX />
+        <span>Supprimer</span>
+      </Button>
+
+      <Button
+        onClick={() => {
+          console.log("Archive students:", selectedSalaries);
+        }}
+        className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
+      >
+        <Archive />
+        <span>Archiver</span>
+      </Button>
+    </div>
+  )}
+
+  <Button
+    onClick={() => setIsCollapsed((prev) => !prev)}
+    className="w-1/6"
+  >
+    {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+  </Button>
+</div>
+
       <SalaryFilterHeader
         filters={filters}
         onApplyFilters={handleApplyFilters}
         isCollapsed={isCollapsed}
       />
+      <div className=" rounded-lg border shadow-md">
       <Table>
         <thead>
           <TableRow>
@@ -150,12 +200,13 @@ const SalaryList = () => {
         </thead>
 
         <TableBody>
-          {paginatedData?.map((salary) => (
+        {paginatedData?.length > 0 ? (
+          paginatedData.map((salary) => (
             <TableRow key={salary._id}>
               <TableCell>
                 <Checkbox
                   checked={selectedSalaries.includes(salary._id)}
-                  onCheckedChange={() => handleTeacherSelect(salary._id)}
+                  onCheckedChange={() => handleSalarySelect(salary._id)}
                   id={`select-teacher-${salary._id}`}
                 />
               </TableCell>
@@ -164,58 +215,35 @@ const SalaryList = () => {
               <TableCell>{salary?.amount} DT</TableCell>
               <TableCell>{salary?.method}</TableCell>
               <TableCell>
-                <span
-                  className={`inline-flex items-center px-3 py-1 text-sm font-medium rounded-full ${
-                    salary?.paid === "true"
-                      ? "bg-green-100 text-green-800"
-                      : "bg-red-100 text-red-800"
-                  }`}
-                >
-                  {salary?.paid === "true" ? "Payé" : "Non Payé"}
-                </span>
-              </TableCell>
+  <span
+    className={`inline-flex items-center px-3 py-1 text-sm font-medium rounded-full ${
+      new Date(salary?.paymentDate) < new Date()
+        ? "bg-green-100 text-green-800"
+        : "bg-red-100 text-red-800"
+    }`}
+  >
+    {new Date(salary?.paymentDate) < new Date() ? "Payé" : "Non Payé"}
+  </span>
+</TableCell>
               <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
+              <Button variant="outline">
                       {" "}
-                      Options <EllipsisVertical />
+                      Inspecter 
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuLabel>Gérer la salaire</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem>
-                        <User />
-                        <span>Modifier</span>
-                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-
-                      <DropdownMenuItem>
-                        <CreditCard />
-                        <span>Supprimer</span>
-                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-
-                      <DropdownMenuItem>
-                        <ClipboardList />
-                        <span>Archiver</span>
-                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuSeparator />
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
               </TableCell>
             </TableRow>
-          ))}
+          ))
+        ) : (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center">
+              Aucun salaire trouvé pour cet enseignant.
+            </TableCell>
+          </TableRow>
+        )}
         </TableBody>
       </Table>
-      <div className="w-full flex justify-center items-center bg-gray-50 py-4">
+      
+      <div className="w-full flex justify-center border-t items-center bg-gray-50 py-4">
         <Pagination>
           <PaginationContent>
             <PaginationPrevious
@@ -246,6 +274,15 @@ const SalaryList = () => {
           </PaginationContent>
         </Pagination>
       </div>
+      </div>
+      <DeleteSalaryConfirmationDialog 
+      isOpen={isDialogOpen}
+      onClose={() => setIsDialogOpen(false)}
+      onConfirm={handleConfirmDelete}
+      selectedSalaries={salariesToDelete.map((id) =>
+        data.find((salary) => salary._id === id)
+      )}
+      />
     </div>
   );
 };

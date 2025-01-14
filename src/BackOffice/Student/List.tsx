@@ -91,9 +91,6 @@ const StudentList = () => {
     currentPage * itemsPerPage
   );
 
-  if (isLoading) return <div>Loading students...</div>;
-  if (error) return <div>Error fetching students</div>;
-
   const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
     setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
     setCurrentPage(1);
@@ -117,7 +114,7 @@ const StudentList = () => {
         return [...prevSelected, studentId];
       }
     });
-    console.log("slected", selectedStudents);
+    
   };
 
   const handleSelectAll = () => {
@@ -236,11 +233,9 @@ const StudentList = () => {
             <TableHead>Email</TableHead>
             <TableHead>Class</TableHead>
             <TableHead>Date de registration</TableHead>
-            <TableHead></TableHead>
           </TableRow>
         </thead>
 
-        {/* Table Body */}
         <TableBody>
           {paginatedData?.map((student) => (
             <TableRow key={student._id}>

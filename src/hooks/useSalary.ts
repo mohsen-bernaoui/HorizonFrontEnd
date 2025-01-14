@@ -36,13 +36,12 @@ export const useFetchSalariesByTeacher = (teacherId) => {
   });
 };
 
-// Fetch Single Salary by ID
 export const useFetchSalaryById = (id) => {
   return useQuery({
     queryKey: ["salary", id],
     queryFn: async () => {
       if (!id) throw new Error("Salary ID is required");
-      const { data } = await axios.get(`${url}/${id}`);
+      const { data } = await axios.get(`${url}/getById/${id}`);
       return data;
     },
     enabled: !!id,
