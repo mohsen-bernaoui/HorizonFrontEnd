@@ -73,10 +73,7 @@ const studentServices = {
   },
   editStudent: async (id, studentData) => {
     try {
-      const response = await axiosInstance.put(
-        `/editStudent/${id}`,
-        studentData
-      );
+      const response = await axiosInstance.put(`/editStudent/${id}`,studentData);
       return response.data;
     } catch (error) {
       console.error("Error editing student:", error);

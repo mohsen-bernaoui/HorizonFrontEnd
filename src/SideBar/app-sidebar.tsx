@@ -93,6 +93,10 @@ const data = {
           title: "Personnel",
           url: "#",
         },
+        {
+          title: "Salles",
+          url: "/Salles",
+        },
       ],
     },
     {

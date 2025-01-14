@@ -30,18 +30,6 @@ const FilterHeader: React.FC<FilterHeaderProps> = ({
     <div className="mb-4">
       {!isCollapsed && (
         <div className="p-4 bg-gray-50 rounded-lg shadow-sm grid gap-4 md:grid-cols-3">
-          {/* NameSalle Filter */}
-          <div>
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              Nom de la Salle
-            </label>
-            <Input
-              type="text"
-              value={localFilters.nameSalle}
-              onChange={(e) => handleFilterChange("nameSalle", e.target.value)}
-              placeholder="Rechercher par nom"
-            />
-          </div>
 
           {/* Date Created Filter */}
           <div>

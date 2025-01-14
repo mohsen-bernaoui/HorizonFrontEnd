@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAddSalle } from "@/Services/Salle/salleService";
 import toast from "react-hot-toast";
+import { Plus } from "lucide-react";
 
 const AddSalle = () => {
   const [nameSalle, setNameSalle] = useState("");
@@ -47,8 +48,13 @@ const AddSalle = () => {
             required
           />
         </div>
-        <Button type="submit" className="w-full">
-          Ajouter
+        
+        {/* Updated Button with customized colors */}
+        <Button 
+          type="submit" 
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          
+          <Plus /> <span>Ajouter</span>
         </Button>
       </form>
     </div>

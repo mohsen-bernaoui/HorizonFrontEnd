@@ -1,5 +1,12 @@
 import * as React from "react";
 import {
+  Plus,
+  Trash,
+  Filter,
+  ChevronDown,
+  EllipsisVertical,
+} from "lucide-react";
+import {
   Table,
   TableBody,
   TableRow,
@@ -14,22 +21,21 @@ import {
   PaginationPrevious,
   PaginationNext,
 } from "@/components/ui/pagination";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
-import { useFetchSalles } from "@/hooks/useSalle";
 import { Checkbox } from "@/components/ui/checkbox";
-import useDebounce from "@/hooks/useDebounce";
 import { Button } from "@/components/ui/button";
-import { MoreVertical } from "lucide-react"; // For dropdown icon
 import FilterHeader from "./Components/FilterHeader";
+import { useFetchSalles } from "@/hooks/useSalle";
+import { useDeleteSalle } from "@/Services/Salle/salleService";
+import useDebounce from "@/hooks/useDebounce";
+import { useNavigate } from "react-router-dom";
+import EditSalle from "./EditSalle"; // Import EditSalle component
+import toast from "react-hot-toast";
+import useUpdatedSalle from "@/Services/Salle/salleService"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const SalleList = () => {
+  const navigate = useNavigate();
+  const [editingSalle, setEditingSalle] = React.useState<null | { id: string; nameSalle: string }>(null);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
@@ -46,20 +52,31 @@ const SalleList = () => {
     ...filters,
     nameSalle: debouncedSearchQuery,
   });
-  const totalPages = Math.ceil(data?.length / itemsPerPage) || 1;
+  const filteredData = data?.filter((salle) => {
+    const isNameMatch = salle?.nameSalle?.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
+    const isDateMatch = filters.dateCreated
+      ? new Date(salle.dateCreated).toLocaleDateString() === new Date(filters.dateCreated).toLocaleDateString()
+      : true;
+
+    return isNameMatch && isDateMatch;
+  }) || [];
+
+  /*const filteredData = data?.filter((salle) =>
+    salle?.nameSalle?.toLowerCase().includes(debouncedSearchQuery.toLowerCase())
+  ) || [];*/
+
+  const { mutateAsync: deleteSalle } = useDeleteSalle();
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage) || 1;
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
   };
 
-  const paginatedData = data?.slice(
+  const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-
-  if (isLoading) return <div>Loading salles...</div>;
-  if (error) return <div>Error fetching salles</div>;
 
   const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
     setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
@@ -85,32 +102,91 @@ const SalleList = () => {
     }
   };
 
-  const handleEdit = (salle: any) => {
-    console.log("Edit Salle:", salle);
+  const handleEdit = (salle: { id: string; nameSalle: string }) => {
+    setEditingSalle(salle);
   };
 
-  const handleDelete = (id: string) => {
-    console.log("Delete Salle ID:", id);
+  const handleCancelEdit = () => {
+    setEditingSalle(null);
   };
+
+  const handleDelete = async () => {
+    if (selectedSalles.length === 0) {
+      toast.error("Aucune salle sélectionnée pour suppression.");
+      return;
+    }
+
+    const confirmDelete = window.confirm(
+      `Voulez-vous vraiment supprimer ${selectedSalles.length} salle(s) ?`
+    );
+
+    if (confirmDelete) {
+      try {
+        await Promise.all(
+          selectedSalles.map((salleId) =>
+            deleteSalle(salleId).catch((error) => {
+              console.error(`Error deleting salle with ID ${salleId}:`, error);
+            })
+          )
+        );
+
+        toast.success("Salle(s) supprimée(s) avec succès.");
+        setSelectedSalles([]);
+        setCurrentPage(1);
+      } catch (error) {
+        toast.error("Erreur lors de la suppression des salles.");
+        console.error("Error deleting salles:", error);
+      }
+    }
+  };
+
+  if (isLoading) return <div>Loading salles...</div>;
+  if (error) return <div>Error fetching salles</div>;
 
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
-      <div className="text-center text-xl font-semibold">Liste des Salles</div>
+    <div className="mx-auto mb-12 px-6 bg-white max-w-7xl">
+      <div className="text-center mb-4 text-xl font-semibold">Liste des Salles</div>
 
-      <div className="mb-4 flex justify-between items-center">
+      <div className="mb-4 flex items-center justify-between gap-4 rounded-lg shadow-md p-2">
         <input
           type="text"
-          placeholder="Rechercher..."
-          className="border p-2 rounded flex-1 mr-4"
+          placeholder="Rechercher par nom..."
+          className="flex-1 w-2/5 border p-2 rounded-md shadow-sm focus:outline-none focus:ring focus:ring-blue-200"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <Button className="w-1/6 mr-4">Ajouter une Salle</Button>
+        
+        {selectedSalles.length > 0 && (
+          <div className="flex gap-2">
+            <Button
+              onClick={handleDelete}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-red-600 text-white shadow hover:bg-red-700"
+            >
+              <Trash />
+              <span>Supprimer</span>
+            </Button>
+          </div>
+        )}
+
+        <Button
+          onClick={() => navigate(`/Salles/addSalle`)}
+          className="w-1/5 flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white shadow hover:bg-blue-700"
+        >
+          <Plus />
+          <span>Ajouter une Salle</span>
+        </Button>
+
         <Button
           onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
+          className="w-1/8 flex items-center justify-center px-4 py-2 rounded-md bg-gray-200 text-gray-700 shadow hover:bg-gray-300"
         >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+          <Filter />
+          Filters
+          <ChevronDown
+            className={` transition-transform ${
+              isCollapsed ? "rotate-180" : ""
+            }`}
+          />
         </Button>
       </div>
 
@@ -119,6 +195,17 @@ const SalleList = () => {
         onApplyFilters={handleApplyFilters}
         isCollapsed={isCollapsed}
       />
+
+      {editingSalle && (
+        <EditSalle
+          salle={editingSalle}
+          onCancel={handleCancelEdit}
+          onSave={(useUpdatedSalle) => {
+            setEditingSalle(null);
+            toast.success("Salle modifiée avec succès");
+          }}
+        />
+      )}
 
       <Table>
         <thead>
@@ -149,21 +236,16 @@ const SalleList = () => {
               <TableCell>{salle.nameSalle}</TableCell>
               <TableCell>{new Date(salle.dateCreated).toLocaleDateString()}</TableCell>
               <TableCell>
-                {/* Dropdown Menu */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreVertical className="w-5 h-5" />
+                    <Button variant="outline">
+                      {" "}
+                      Options <EllipsisVertical />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent side="left">
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
+                  <DropdownMenuContent>
                     <DropdownMenuItem onClick={() => handleEdit(salle)}>
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleDelete(salle._id)}>
-                      Delete
+                      Modifier
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

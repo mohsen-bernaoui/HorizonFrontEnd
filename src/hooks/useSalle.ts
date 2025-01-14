@@ -4,6 +4,12 @@ import toast from "react-hot-toast";
 
 const url = "http://localhost:3000/salle";
 
+const handleApiError = (error: any, defaultMessage: string) => {
+  console.error(error);
+  toast.error(defaultMessage);
+};
+
+
 // Fetch all Salles with optional filters
 export const useFetchSalles = (filters: {
   nameSalle?: string;
@@ -84,23 +90,18 @@ export const useDeleteSalle = () => {
   );
 };
 
-// Update a Salle
+// Update Salle
 export const useUpdateSalle = () => {
   const queryClient = useQueryClient();
 
   return useMutation(
-    async (updatedSalle: { id: string; name: string; capacity: number }) => {
-      const { data } = await axios.put(`${url}/updateSalle/${updatedSalle.id}`, updatedSalle);
+    async (updatedSalle: { id: string; nameSalle: string }) => {
+      const { data } = await axios.put(`/api/salles/${updatedSalle.id}`, updatedSalle);
       return data;
     },
     {
-      onSuccess: (data) => {
-        toast.success(`Salle "${data.name}" mise à jour avec succès !`);
-        queryClient.invalidateQueries(["salles"]);
-      },
-      onError: (error) => {
-        toast.error("Erreur lors de la mise à jour de la salle.");
-        console.error("Error updating salle:", error);
+      onSuccess: () => {
+        queryClient.invalidateQueries("salles");
       },
     }
   );

@@ -7,6 +7,10 @@ import AppSidebar from "@/Sidebar/app-sidebar";
 import RequireAuth from "./RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
+import AjouterSalle from "@/BackOffice/Salle/addSalle"
+import UserDetails from "@/BackOffice/Student/Details";
+import SalleList from "@/BackOffice/Salle/listSalle";
+import UpdateSalle from "@/BackOffice/Salle/EditSalle"
 // Define your routes
 const router = createBrowserRouter([
   {
@@ -61,6 +65,14 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth allowUnAuth={true}>
               <AjouterSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/UpdateSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <UpdateSalle/>
           </RequireAuth>
         ),
       },

@@ -47,13 +47,41 @@ export const useAddSalle = () => {
     }
   );
 };
+// Fetch a single salle by ID
+export const fetchSalleById = async (id: string) => {
+  const response = await axios.get(`${baseUrl}/${id}`);
+  return response.data;
+};
+
+// Update an existing salle
+export const useUpdateSalle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    async ({ id, nameSalle }: { id: string; nameSalle: string }) => {
+      const response = await axios.put(`${baseUrl}/updateSalle/${id}`, { nameSalle });
+      return response.data;
+    },
+    {
+      onSuccess: () => {
+        toast.success("Salle modifiée avec succès !");
+        // Invalidate the query to refresh the list
+        queryClient.invalidateQueries(["salles"]);
+      },
+      onError: () => {
+        toast.error("Erreur lors de la modification de la salle.");
+      },
+    }
+  );
+};
+
 
 // Delete a Salle by ID
 export const useDeleteSalle = () => {
   const queryClient = useQueryClient();
 
   return useMutation(
-    async (salleId) => {
+    async (salleId: string) => {
       const { data } = await axios.delete(`${baseUrl}/deletesalles/${salleId}`);
       return data;
     },
@@ -69,4 +97,3 @@ export const useDeleteSalle = () => {
     }
   );
 };
-
