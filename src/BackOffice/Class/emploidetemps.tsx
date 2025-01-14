@@ -88,9 +88,9 @@ const Schedule = () => {
                                             </div>
                                         ))}
                                     </div>
-                                    {/* <div className="grid grid-cols-7 w-full"> */}
+                                    <div className="grid grid-cols-7 w-full"> 
                                         {/* Colonne des horaires */}
-                                        {/* <div className="flex flex-col justify-between p-4 border-r border-gray-200">
+                                         <div className="flex flex-col justify-between p-4 border-r border-gray-200">
                                             {timeSlots.map((time, index) => (
                                                 <div
                                                     key={index}
@@ -99,7 +99,7 @@ const Schedule = () => {
                                                     {time} am
                                                 </div>
                                             ))}
-                                        </div> */}
+                                        </div>
                                         
                                         {/* Grille des jours */}
                                         <div className="grid grid-cols-6 w-full">
@@ -116,7 +116,7 @@ const Schedule = () => {
                                             )}
                                            
                                         </div>
-                                        {/* </div> */}
+                                        </div>
                                 </div>
                             </div>
                         </section>

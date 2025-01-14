@@ -75,17 +75,16 @@ const data = {
           url: "/Enseignant",
           icon: Users, // Icon added
         },
+      
         {
-          title: "Classe",
-          url: "/Classe",
+          title: "Login",
+          url: "/login",
+          icon: LogIn, // Icon added
         },
         {
-          title: "Classe",
-          url: "/Classe",
-        },
-        {
-          title: "Personnel",
-          url: "#",
+          title: "Create sub admin",
+          url: "/create-sub-admin",
+          icon: UserPlus, // Icon added
         },
       ],
     },
@@ -101,27 +100,7 @@ const data = {
       ]
     
     },
-    {
-      title: "Models",
-      url: "#",
-      icon: Bot,
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Login",
-          url: "/login",
-          icon: LogIn, // Icon added
-        },
-        {
-          title: "Create sub admin",
-          url: "/create-sub-admin",
-          icon: UserPlus, // Icon added
-        },
-      ],
-    },
+    
   ],
 };
 
