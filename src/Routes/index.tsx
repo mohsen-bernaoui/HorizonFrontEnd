@@ -9,7 +9,9 @@ import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
 import AjouterClasse from "@/BackOffice/Class/add";import UserDetails from "@/BackOffice/Student/Details";
-
+import ClassDetails from "@/BackOffice/Class/Details";
+import Etudentaffecter from "@/BackOffice/Class/etudentaffecter";
+import Schedule from "@/BackOffice/Class/emploidetemps";
 // Define your routes
 const router = createBrowserRouter([
   {
@@ -79,7 +81,23 @@ const router = createBrowserRouter([
         path: "/Classe/details/:ClasseId",
         element: (
             <RequireAuth allowUnAuth={true}>
-              <UserDetails />
+              <ClassDetails/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/etudentaffecter/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <Etudentaffecter/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Classe/emploi/:ClasseId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <Schedule/>
             </RequireAuth>
         ),
       },

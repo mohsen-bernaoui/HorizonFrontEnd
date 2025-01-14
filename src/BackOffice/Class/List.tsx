@@ -32,8 +32,9 @@ import { Button } from "@/components/ui/button";
 import FilterHeader from "./Components/FilterHeader";
 import { useFormations } from "@/hooks/useFormation";
 import { useDeleteClass } from "@/hooks/useClasse";
-import { Link, useNavigate } from "react-router-dom";
-import { CalendarFold, EllipsisVertical, Eye, UsersRound } from "lucide-react";
+import {  useNavigate } from "react-router-dom";
+import { Archive, CalendarFold, ChevronDown, EllipsisVertical, Eye, Filter, UserPlus, UsersRound, UserX } from "lucide-react";
+import DeleteConfirmationDialog from "./Components/DeleteConfirmationDialog";
 
 const ClassList = () => {
   const navigate = useNavigate();
@@ -42,7 +43,9 @@ const ClassList = () => {
   const itemsPerPage = 10;
   const [selectedClasses, setSelectedClasses] = React.useState<string[]>([]); // track selected students
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [isDeleteButtonVisible, setIsDeleteButtonVisible] = React.useState(false);
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false); // State for dialog visibility
+  const [ClasseToDelete, setclasseToDelete] = React.useState([]);
+  const { mutate: deleteclasse } = useDeleteClass();
   const [filters, setFilters] = React.useState({
     query: "",
     level: "",
@@ -55,6 +58,7 @@ const ClassList = () => {
     ...filters,
     query: debouncedSearchQuery,
   });
+  //partie pour formation par non 
   const { data: formations, isLoading: isLoadingFormations } = useFormations();
   const formationMap = {};
   if (formations && Array.isArray(formations)) {
@@ -62,13 +66,12 @@ const ClassList = () => {
       formationMap[formation._id] = formation.name;
     });
   }
+  //partie pagination
   const totalPages = Math.ceil(data?.length / itemsPerPage);
-
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
   };
-
   const paginatedData = data?.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
@@ -76,34 +79,24 @@ const ClassList = () => {
 
   if (isLoading) return <div>Loading classes...</div>;
   if (error) return <div>Error fetching classes</div>;
-
+//partie filtre
   const handleApplyFilters = (appliedFilters: Partial<typeof filters>) => {
     setFilters((prevFilters) => ({ ...prevFilters, ...appliedFilters }));
     setCurrentPage(1);
   };
 
   console.log("filters", filters);
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const options: Intl.DateTimeFormatOptions = {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    };
-    return new Intl.DateTimeFormat("fr-FR", options).format(date);
-  };
 
+//prtie pour le selection de tableau 
   const handleClasseSelect = (classesId: string) => {
     setSelectedClasses((prevSelected) => {
-      const newSelected = prevSelected.includes(classesId)
-        ? prevSelected.filter((id) => id !== classesId)
-        : [...prevSelected, classesId];
-
-      // Afficher ou masquer le bouton de suppression
-      setIsDeleteButtonVisible(newSelected.length > 0);
-
-      return newSelected;
+      if (prevSelected.includes(classesId)) {
+        return prevSelected.filter((id) => id !== classesId);
+      } else {
+        return [...prevSelected, classesId];
+      }
     });
+    console.log("slected", selectedStudents);
   };
 
   const handleSelectAll = () => {
@@ -114,6 +107,7 @@ const ClassList = () => {
       setSelectedClasses(allClassesIds || []);
     }
   };
+  //partie pour ajouter un non 
   const calculateClassNumbers = (classes, formationMap) => {
     const groupedClasses = {};
 
@@ -135,75 +129,96 @@ const ClassList = () => {
 
     return classes;
   };
-
-  // const { mutate: deleteClass, isLoading: isDeleting } = useDeleteClass();
-  // const handleDelete = () => {
-  //   if (selectedClasses.length === 0) {
-  //     alert("Aucune classe sélectionnée !");
-  //     return;
-  //   }
-
-  //   const confirmDelete = window.confirm(
-  //     "Êtes-vous sûr de vouloir supprimer les classes sélectionnées ?"
-  //   );
-  //   if (confirmDelete) {
-  //     Promise.all(
-  //       selectedClasses.map((classId) =>
-  //         new Promise((resolve, reject) => {
-  //           deleteClass(classId, {
-  //             onSuccess: resolve,
-  //             onError: reject,
-  //           });
-  //         })
-  //       )
-  //     )
-  //       .then(() => {
-  //         toast.success("Toutes les classes ont été supprimées avec succès !");
-  //         setSelectedClasses([]);
-  //       })
-  //       .catch((error) => {
-  //         console.error("Erreur lors de la suppression des classes :", error);
-  //         toast.error("Une ou plusieurs erreurs sont survenues lors de la suppression.");
-  //       });
-  //   }
-  // };
-  
+//partie pour le supprission 
+  const handleDeleteClick = () => {
+    setclasseToDelete(selectedClasses);
+    setIsDialogOpen(true);
+  };
+  const handleConfirmDelete = async () => {
+    try {
+      for (const classeId of ClasseToDelete) {
+        console.log("idsss", classeId)
+        await deleteclasse(classeId);
+      }
+      setSelectedClasses([]);
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error deleting students:", error);
+    }
+  };
+////partie navigation pour le view 
   const handleViewDetails = (ClasseId) => {
     navigate(`/Classe/details/${ClasseId}`); // Redirect to the details page with userId
   };
-
+  const handleViewEtudent = (ClasseId) => {
+    navigate(`/Classe/etudentaffecter/${ClasseId}`); // Redirect to the details page with userId
+  };
+  const handleViewEmploi = (ClasseId) => {
+    navigate(`/Classe/emploi/${ClasseId}`); // Redirect to the details page with userId
+  };
   const paginatedDataWithNumbers = calculateClassNumbers(paginatedData);
   return (
-    <div className="mx-auto mb-12 px-6 bg-white rounded-lg shadow-lg max-w-7xl">
-      <div className="text-center text-xl font-semibold">
+    <div className="mx-auto mb-12 px-6 bg-white  max-w-7xl">
+      <div className="text-center mb-4 text-xl font-semibold">
         Liste des Classes
       </div>
 
-      <div className="mb-2 justify-between gap-x-20 flex">
+      <div className="mb-4 flex items-center justify-between gap-4 rounded-lg shadow-md p-2">
         <input
           type="text"
           placeholder="Rechercher..."
-          className="border p-2 rounded"
+          className="flex-1 w-2/5 border p-2 rounded-md shadow-sm focus:outline-none focus:ring focus:ring-blue-200"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <Link to="/Classe/Ajouter">
-          <Button className="w-56" >Ajouter un classe</Button>
-        </Link>
+        
+          <Button 
+           onClick={() => navigate(`/Classe/Ajouter`)}
+           className="w-1/5 flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white shadow hover:bg-blue-700" >
+           
+            <UserPlus />
+            <span>Ajouter un Étudiant</span>
+
+          </Button>
+ 
+        {selectedClasses.length > 0 && (
+          <div className="flex gap-2">
+            {/* Delete Button */}
+            <Button
+              onClick={handleDeleteClick}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-red-600 text-white shadow hover:bg-red-700"
+            >
+              <UserX />
+              <span>Supprimer</span>
+            </Button>
+
+            {/* Archive Button */}
+            <Button
+              onClick={() => {
+                // Add archive logic here
+                console.log("Archive students:", selectedStudents);
+              }}
+              className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
+            >
+              <Archive />
+              <span>Archiver</span>
+            </Button>
+          </div>
+        )}
         <Button
           onClick={() => setIsCollapsed((prev) => !prev)}
-          className="w-1/6"
+          className="w-1/8 flex items-center justify-center px-4 py-2 rounded-md bg-gray-200 text-gray-700 shadow hover:bg-gray-300"
         >
-          {isCollapsed ? "Afficher les filtres" : "Masquer les filtres"}
+          <Filter />
+          Filters
+          <ChevronDown
+            className={` transition-transform ${
+              isCollapsed ? "rotate-180" : ""
+            }`}
+          />{" "}
+          {/* Lucide ChevronDown Icon */}
         </Button>
-        <Button
-          // onClick={handleDelete}
-          // disabled={isDeleting}
-          className="w-56"
-          style={{ display: isDeleteButtonVisible ? "block" : "none" }}
-        >
-          Supprimer
-        </Button>
+
       </div>
       <FilterHeader
         filters={filters}
@@ -224,6 +239,7 @@ const ClassList = () => {
             <TableHead>formation</TableHead>
             <TableHead>Nom de classe</TableHead>
             <TableHead>Nombre d'élèves</TableHead>
+
             <TableHead></TableHead>
           </TableRow>
         </thead>
@@ -250,47 +266,48 @@ const ClassList = () => {
                     : "Non défini"}
                 </TableCell>
                 <TableCell>{classe.students?.length || 0}</TableCell>
+
                 <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
-                      {" "}
-                      Options <EllipsisVertical />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuLabel>
-                    {classeWithNumbers
-                    ? `${classe.level} ${formationMap[classe.formationId] || "Non défini"} ${classeWithNumbers.classNumber}`
-                    : "Non défini"}
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onClick={() => handleViewDetails(classe._id)}>
-                        <Eye />
-                        <span>Voir detail de classe</span>
-                        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-                      </DropdownMenuItem>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline">
+                        {" "}
+                        Options <EllipsisVertical />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuLabel>
+                        {classeWithNumbers
+                          ? `${classe.level} ${formationMap[classe.formationId] || "Non défini"} ${classeWithNumbers.classNumber}`
+                          : "Non défini"}
+                      </DropdownMenuLabel>
                       <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem onClick={() => handleViewDetails(classe._id)}>
+                          <Eye />
+                          <span> Detail de classe</span>
+                          <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
 
-                      <DropdownMenuItem>
-                        <UsersRound />
-                        <span>Voir les etudent </span>
-                        <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
+                        <DropdownMenuItem  onClick={() => handleViewEtudent(classe._id)}>
+                          <UsersRound />
+                          <span> Les etudent affecté </span>
+                          <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
 
-                      <DropdownMenuItem>
-                        <CalendarFold />
-                        <span>Voir l'emploi </span>
-                        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleViewEmploi(classe._id)}>
+                          <CalendarFold />
+                          <span> L'emploi du temps </span>
+                          <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
 
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
               </TableRow>
             );
           })}
@@ -327,7 +344,19 @@ const ClassList = () => {
           </PaginationContent>
         </Pagination>
       </div>
-
+      <DeleteConfirmationDialog
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        onConfirm={handleConfirmDelete}
+        selectedClasses={ClasseToDelete.map((id) => {
+          const classe = data.find((classe) => classe._id === id);
+          return {
+            _id: classe?._id,
+            level: classe?.level,
+            formationName: formationMap[classe?.formationId] || "Non défini",
+          };
+        })}
+      />
     </div>
   );
 };

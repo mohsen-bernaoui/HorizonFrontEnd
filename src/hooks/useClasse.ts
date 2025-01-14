@@ -101,7 +101,7 @@ export const useFetchClasses = (filters : Filters) => {
     return useMutation(
       // Fonction asynchrone pour envoyer une requête PUT
       async (updatedClassData) => {
-        const { data } = await axios.put(`/updateclassdetails/${id}`, updatedClassData);
+        const { data } = await axios.put(`${url}/updateclassdetails/${id}`, updatedClassData);
         return data;
       },
       {
@@ -116,6 +116,28 @@ export const useFetchClasses = (filters : Filters) => {
         onError: (error) => {
           console.error("Erreur lors de la mise à jour de la classe :", error);
           toast.error("Erreur lors de la mise à jour de la classe.");
+        },
+      }
+    );
+  };
+
+  export const useUpdateClassStudents = () => {
+    const queryClient = useQueryClient();
+  
+    return useMutation(
+      async ({ classId, students }) => {
+        const { data } = await axios.put(`${url}/updateClassStudents/${classId}`, { students });
+        return data;
+      },
+      {
+        onSuccess: (updatedClass) => {
+          toast.success("Classe mise à jour avec succès !");
+          queryClient.invalidateQueries(["class", updatedClass._id]); // Rafraîchir les données de la classe
+          queryClient.invalidateQueries(["students"]); // Rafraîchir la liste des étudiants si nécessaire
+        },
+        onError: (error) => {
+          console.error("Erreur lors de la mise à jour des étudiants de la classe :", error);
+          toast.error("Une erreur est survenue lors de la mise à jour des étudiants.");
         },
       }
     );

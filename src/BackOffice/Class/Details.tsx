@@ -14,10 +14,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { UserCircle, Save, X, Trash2 } from "lucide-react";
-import { UserDetailsSidePanel } from "./Components/UserDetailsSidePanel";
+import { UserCircle, Save, X, Trash2, School } from "lucide-react";
+import { ClasseDetailsSidePanel } from "./Components/ClasseDetailsSidePanel";
 import { useGetClasseById, useEditClass } from "@/hooks/useClasse";
-// import { formatDate } from "@/utils/dateFormat";
+
+import { formatDate } from "@/utils/dateFormat";
 import { z } from "zod";
 import {
     Form,
@@ -27,28 +28,32 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
+import { useFormations } from "@/hooks/useFormation";
+import { ClassDetailsChart } from "./Components/ClassDetailsChart";
 
 const formSchema = z.object({
     formationId: z.string().min(2, { message: "La formation est requise" }),
     level: z.string().nonempty("Le niveau est requis"),
     // students: z.array(z.string()).min(1, "Veuillez sélectionner au moins un étudiant"),
-    dateCreated: z.string().min(4, { message: "La date de création est requise" }),
+    // dateCreated: z.string().min(4, { message: "La date de création est requise" }),
 });
 
-export default function UserDetails() {
+export default function ClassDetails() {
     const { ClasseId } = useParams(); // Fetch ID from the URL
-    const { data: classe, isLoading, isError } = useGetClasseById(ClasseId);
+    const { data: classe, isclassLoading, isError } = useGetClasseById(ClasseId);
     const { mutate: editClasse } = useEditClass(ClasseId);
     const [isEditing, setIsEditing] = useState(false);
     const [editedclasse, setEditedclase] = useState(null);
     const { data: formations, error, isLoading } = useFormations();
+    const currentYear = new Date().getFullYear();
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
 
             formationId: "",
             level: "",
-            dateCreated: currentYear.toString(),
+            students: [],
+            // dateCreated: currentYear.toString(),
         },
     });
     useEffect(() => {
@@ -57,7 +62,7 @@ export default function UserDetails() {
 
             form.reset({
 
-                formationId: classe.formationId || "",
+                formationId: classe.formationId?._id || "",
                 level: classe.level || "",
 
 
@@ -68,28 +73,32 @@ export default function UserDetails() {
 
     useEffect(() => {
         if (classe) {
-            setEditedclasse(classe);
+            setEditedclase(classe);
         }
     }, [classe]);
-
+    
     const handleSave = async (values: z.infer<typeof formSchema>) => {
-        // Call the editStudent mutation to save the user data
+        console.log("Form submitted with values: ", values); // Log des données soumises
         setIsEditing(false);
-        editClasse(values);
+        try {
+            editClasse(values); // Appel de la mutation
+        } catch (error) {
+            console.error("Error during editClasse: ", error);
+        }
     };
 
     const handleCancel = () => {
         form.reset(); // Revert to the original data
         setIsEditing(false);
     };
-    if (isLoading) {
-        return <p>Chargement des données de l'utilisateur...</p>;
+    if (isclassLoading) {
+        return <p>Chargement des données de classe...</p>;
     }
 
     if (isError) {
         return <p>Une erreur est survenue lors du chargement des données.</p>;
     }
-
+    console.log('Students de detail:', editedclasse?.students)
     return (
         <div className="container mx-auto py-10 px-8">
             <h1 className="text-3xl font-bold mb-6">Détails de classe</h1>
@@ -97,20 +106,17 @@ export default function UserDetails() {
                 <Card className="flex-grow sm:w-full w-72">
                     <CardHeader>
                         <CardTitle className="flex items-center">
-                            <UserCircle className="mr-2 h-6 w-6" />
-                            Informations personnelles
+                            <School  className="mr-2 h-6 w-6" />
+                            Informations de la classe
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="mb-6">
                             <h2 className="text-2xl font-semibold">
-                                {editedclasse?.formationId}{" "}
+                                {editedclasse?.level || "Niveau non spécifié"} - {editedclasse?.formationId?.name || "Formation inconnue"}
 
                             </h2>
-                            <p className="text-muted-foreground">
-                                {editedclasse?.level}{" "}
-                                |
-                            </p>
+
                         </div>
                         <div>
                             {isEditing ? (
@@ -132,14 +138,21 @@ export default function UserDetails() {
                                             />
                                             <FormField
                                                 control={form.control}
-                                                name="formationId"
+                                                name="formationId" // Change ici
                                                 render={({ field }) => (
                                                     <FormItem>
                                                         <FormLabel>Formation</FormLabel>
-                                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                        <Select
+                                                            onValueChange={field.onChange} // Change la valeur sélectionnée
+                                                            value={field.value} // Utilise la valeur actuelle
+
+                                                        >
                                                             <FormControl>
                                                                 <SelectTrigger>
-                                                                    <SelectValue placeholder="Sélectionnez une formation" />
+                                                                    <SelectValue>
+                                                                        {/* Trouve le nom correspondant à la formation sélectionnée */}
+                                                                        {formations?.find(f => f._id === field.value)?.name || "Sélectionnez une formation"}
+                                                                    </SelectValue>
                                                                 </SelectTrigger>
                                                             </FormControl>
                                                             <SelectContent>
@@ -163,6 +176,7 @@ export default function UserDetails() {
                                                 <Button
                                                     type="submit"
                                                     className="bg-green-500 hover:bg-green-600"
+
                                                 >
                                                     <Save className="mr-2 h-4 w-4" />
                                                     Enregistrer
@@ -179,22 +193,24 @@ export default function UserDetails() {
                                 <div>
                                     <div className="grid grid-cols-1 space-y-1 sm:grid-cols-2 gap-6">
                                         <div>
-                                            <Label className="font-semibold">Prénom</Label>
+                                            <Label className="font-semibold">level</Label>
                                             <p>
                                                 {editedclasse?.level || "Non spécifié"}
                                             </p>
                                         </div>
                                         <div>
-                                            <Label className="font-semibold">Nom</Label>
+                                            <Label className="font-semibold">formation</Label>
                                             <p>
-                                                {editedclasse?.formationId || "Non spécifié"}
+                                                {editedclasse?.formationId?.name || "Non spécifié"}
                                             </p>
                                         </div>
-
-
-
-
-
+                                    </div>
+                                    <div className="mt-10">
+                                    {editedclasse?.students && editedclasse.students.length > 0 ? (
+                                        <ClassDetailsChart students={editedclasse?.students} />
+                                    ) : (
+                                        <p>Loading or no students available...</p>
+                                    )}
                                     </div>
                                     <div className="mt-6 flex justify-end space-x-2">
                                         <Button onClick={() => setIsEditing(true)}>Modifier</Button>
@@ -205,13 +221,13 @@ export default function UserDetails() {
                         <div className="mt-6 flex justify-end space-x-2"></div>
                     </CardContent>
                 </Card>
-                {/* <UserDetailsSidePanel
+                <ClasseDetailsSidePanel
                     lastUpdated={
                         classe?.dateCreated && !isNaN(new Date(classe.dateCreated).getTime())
                             ? formatDate(classe.dateCreated)
                             : "Inconnu"
                     }
-                /> */}
+                />
             </div>
         </div>
     );
