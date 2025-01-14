@@ -106,3 +106,15 @@ export const useDeleteTeacher = () => {
     }
   );
 };
+
+
+export const useGetTeacherSchedule = (teacherId) => {
+  return useQuery({
+    queryFn: async () => {
+      if (!teacherId) throw new Error("Teacher ID is required");
+      const { data } = await axios.get(`${url}/getTeacherSchedule/${teacherId}`);
+      return data;
+    },
+    enabled: !!teacherId,
+  });
+};

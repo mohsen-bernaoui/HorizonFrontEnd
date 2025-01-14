@@ -4,6 +4,7 @@ import TeacherDetails from "./Details";
 import { useSearchParams } from "react-router-dom";
 import SalaryList from "./Salary/List";
 import { TeacherInfo } from "./Components/teacherInfo";
+import TeacherSchedule from "./Schedule/Details";
 const teacherData = {
   id: "T12345",
   name: "Jane Doe",
@@ -30,8 +31,8 @@ const MainTeacherDetails: React.FC = () => {
         return <TeacherInfo />;
       case "salary":
         return <SalaryList />;
-      case "details":
-        return <div>Détails Enseignant Content</div>;
+      case "schedule":
+        return <TeacherSchedule />;
       case "documents":
         return <div>Documents Associés Content</div>;
       case "delete":

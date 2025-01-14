@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  CalendarCheck2,
   ClipboardList,
   CreditCard,
   Trash2,
@@ -41,10 +42,10 @@ export function UserDetailsSidePanel({
         <Button
           className="w-full flex items-center justify-start"
           variant="outline"
-          onClick={() => onButtonClick("details")}
+          onClick={() => onButtonClick("schedule")}
         >
-          <ClipboardList className="mr-2 h-4 w-4" />
-          Détails Enseignant
+          <CalendarCheck2 className="mr-2 h-4 w-4" />
+          Emploi de Temps
         </Button>
         <Button
           className="w-full flex items-center justify-start"
@@ -62,9 +63,7 @@ export function UserDetailsSidePanel({
           <Trash2 className="mr-2 h-4 w-4" />
           Supprimer
         </Button>
-        <div className="text-sm text-muted-foreground">
-          Crée le : {lastUpdated}
-        </div>
+        
       </CardContent>
     </Card>
   );
