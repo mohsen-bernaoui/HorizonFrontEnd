@@ -124,7 +124,7 @@ export default function TeacherSchedule() {
                           <div className="w-full h-full border-gray-200">
                             {timeSlot ? (
                               <div
-                                className={`w-full h-full rounded p-1 border-l-2 ${timePeriodStyle.bg} ${timePeriodStyle.border}`}
+                                className={`w-full h-full rounded p-1 shadow-lg border-l-2 ${timePeriodStyle.bg} ${timePeriodStyle.border}`}
                               >
                                 <p
                                   className={`text-xs font-normal text-gray-900`}
