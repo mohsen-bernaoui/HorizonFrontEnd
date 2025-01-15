@@ -59,7 +59,7 @@ const StudentList = () => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [isCollapsed, setIsCollapsed] = React.useState(true);
   const itemsPerPage = 10;
-  const [selectedStudents, setSelectedStudents] = React.useState<string[]>([]); // track selected students
+  const [selectedStudents, setSelectedStudents] = React.useState<string[]>([]); 
   const [searchQuery, setSearchQuery] = React.useState("");
   const [filters, setFilters] = React.useState({
     query: "",
@@ -68,7 +68,7 @@ const StudentList = () => {
     classId: "",
     sortBy: "",
   });
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false); // State for dialog visibility
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [studentsToDelete, setStudentsToDelete] = React.useState([]);
 
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
@@ -306,12 +306,14 @@ const StudentList = () => {
                         <DropdownMenuPortal>
                           <DropdownMenuSubContent>
                             <DropdownMenuItem
-                            onClick={() => navigate(`/Absence/View/${student._id}`)}
+                            onClick={() => navigate(`/Etudiants/Absence/${student._id}`)}
                             >
                               <CalendarX />
                               <span>Absences</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                            onClick={() => navigate(`/Etudiants/Notes/${student._id}`)}
+                            >
                               <Star />
                               <span>Notes</span>
                             </DropdownMenuItem>
@@ -319,7 +321,9 @@ const StudentList = () => {
                               <FileText />
                               <span>Bulletins</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                            onClick={() => navigate(`/Etudiants/Diplomes/${student._id}`)}
+                            >
                               <Award />
                               <span>Diplômes</span>
                             </DropdownMenuItem>

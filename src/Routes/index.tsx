@@ -21,6 +21,8 @@ import AddAbsences from "@/BackOffice/Absences/addAbsences";
 import ViewAbsences from "@/BackOffice/Absences/viewAbsences";
 import AddGrades from "@/BackOffice/Grades/Add";
 import GetGradeByStudent from "@/BackOffice/Grades/GetGradeByStudent";
+import AddDiplome from "@/BackOffice/Diplomes/Add";
+import ViewDiploma from "@/BackOffice/Diplomes/ViewDiploma";
 
 // Define your routes
 const router = createBrowserRouter([
@@ -104,7 +106,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/Absence/View/:studentId",
+        path: "/Etudiants/Absence/:studentId",
         element: (
             <RequireAuth allowUnAuth={true}>
               <ViewAbsences/>
@@ -120,7 +122,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/Notes/:studentId",
+        path: "/Etudiants/Notes/:studentId",
         element: (
             <RequireAuth allowUnAuth={true}>
               <GetGradeByStudent/>
@@ -148,6 +150,22 @@ const router = createBrowserRouter([
         element: (
             <RequireAuth allowUnAuth={true}>
               <EditCourse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Diplomes/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddDiplome />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/Diplomes/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ViewDiploma/>
             </RequireAuth>
         ),
       },

@@ -11,6 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Table, TableHeader, TableBody,TableRow,TableHead,TableCell, } from "@/components/ui/table";
 import { Select, SelectItem, SelectContent, SelectTrigger } from "@/components/ui/select";
 import { FormProvider } from "react-hook-form";
+import { Plus, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 
 const formSchema = z.object({
@@ -93,7 +95,7 @@ useEffect(() => {
   const handleReasonChange = (studentId, reason) => {
     setSelectedStudents((prevState) => {
       const newState = { ...prevState };
-      newState[studentId].reason = reason || "Non justifiée"; // Default to "Non justifiée" if no reason is provided
+      newState[studentId].reason = reason; 
       return newState;
     });
   };
@@ -104,7 +106,7 @@ useEffect(() => {
       attendance: Object.entries(selectedStudents).map(([studentId, { present, reason }]) => ({
         studentId,
         present,
-        reason: present ? "" : reason,
+        reason: present ? "" : (reason.trim() === "" ? "Non justifiée" : reason), // Appliquez "Non justifiée" ici
       })),
       courseName: data.courseSelect,
       dayScheme: [
@@ -125,7 +127,7 @@ useEffect(() => {
       {
         onSuccess: () => {
           alert("Absences ajoutées avec succès !");
-          form.reset(); // Réinitialise le formulaire
+          form.reset();
           setSelectedStudents(
             students.reduce((acc, student) => {
               acc[student.studentId] = { present: true, absent: false, reason: "" };
@@ -272,11 +274,11 @@ useEffect(() => {
                       />
                     </TableCell>
                     <TableCell>
-                      <Input
+                    <Input
                         id={`reason-${student.studentId}`}
                         type="text"
                         name="reason"
-                        placeholder="Raison de l'absence"
+                        placeholder="Ajoutez une raison (facultatif)"
                         value={selectedStudents[student.studentId]?.reason || ""}
                         onChange={(e) => handleReasonChange(student.studentId, e.target.value)}
                         disabled={selectedStudents[student.studentId]?.present}
@@ -288,12 +290,31 @@ useEffect(() => {
             </Table>
         </div>
 
-        <button
+
+        <div className="flex flex-col sm:flex-row gap-4 justify-between items-center p-5 w-full">
+        <Button
+          className="w-full sm:w-auto bg-gray-700 text-white hover:bg-gray-600 flex items-center gap-2"
+          onClick={() => navigate("/formations")}
+          variant="default"
+        >
+          <ArrowLeft className="h-5 w-5" /> Retour
+        </Button>
+
+        <Button
+          className="w-full sm:w-auto bg-green-700 text-white hover:bg-green-600 flex items-center gap-2"
+          type="submit"
+          variant="default"
+        >
+          <Plus className="h-5 w-5" /> Enregistrer
+        </Button>
+      </div>
+
+        {/* <button
           type="submit"
           className="mt-4 w-36 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600"
         >
           Enregistrer
-        </button>
+        </button> */}
       </form>
     </Card>
     </FormProvider>
