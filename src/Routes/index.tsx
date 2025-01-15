@@ -9,7 +9,9 @@ import UserTable from "@/BackOffice/User/List-SubAdmin/UserTable";
 import UserEdit from "@/BackOffice/User/Edit-SubAdmin/UserEdit";
 import UserProfile from "@/BackOffice/User/Profile-SubAdmin/UserProfile";
 import { getUserName } from "@/utils/auth";
-const username= getUserName();
+
+const username = getUserName();
+
 // Admin-specific routes
 const adminRoutes = [
   {
@@ -68,16 +70,21 @@ const sharedRoutes = [
   },
 ];
 
+// Define the main router structure with protection at the root level
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <AppSidebar />,
+    element: (
+      <RequireAuth>
+        <AppSidebar /> {/* Wrap the entire sidebar and app structure with RequireAuth */}
+      </RequireAuth>
+    ),
     children: [
       ...adminRoutes,
       ...sharedRoutes,
       {
         path: "*",
-        element: <Navigate to="/login" />,
+        element: <Navigate to="/login" />, // Fallback to login if route not found
       },
     ],
   },
