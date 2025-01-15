@@ -41,3 +41,19 @@ export const useFetchSchedule = (classId) => {
       cacheTime: 10 * 60 * 1000, // Cache pendant 10 minutes
     });
   };
+  export const useAvailableRooms = (day, start, end) => {
+    return useQuery({
+      queryKey: ["availableRooms", day, start, end], // Clé unique pour chaque requête
+      queryFn: async () => {
+        if (!day || !start || !end) {
+          throw new Error("Les paramètres 'day', 'start' et 'end' sont requis");
+        }
+        const { data } = await axios.post(`${url}/getAvailableRooms`, { day, start, end });
+        return data;
+      },
+      enabled: !!day && !!start && !!end, // Empêche la requête si les paramètres sont absents
+      onError: (error) => {
+        console.error("Erreur lors de la récupération des salles disponibles:", error);
+      },
+    });
+  };

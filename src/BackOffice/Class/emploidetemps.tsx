@@ -89,7 +89,7 @@ const Schedule = () => {
 
             <Card className="flex-grow sm:w-full w-72">
                 <CardHeader>
-                    <h1 className="text-3xl font-bold mb-6">Emploi du temps - Classe {ClasseId}</h1>
+                    <h1 className="text-3xl font-bold mb-6">Emploi du temps - Classe</h1>
                     <CardTitle className="flex items-center">
 
                         <div className="w-full max-w-7xl mx-auto px-6 lg:px-8 overflow-x-auto">
@@ -208,6 +208,7 @@ const Schedule = () => {
                     isOpen={isModalOpen}
                     onClose={() => setIsModalOpen(false)} // Ferme le modal
                     onSave={() => console.log("Slot saved")} // Action à réaliser sur sauvegarde
+                    classid={ClasseId}
                 />
             )}
         </div>
