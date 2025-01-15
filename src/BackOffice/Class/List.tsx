@@ -151,10 +151,10 @@ const ClassList = () => {
     navigate(`/Classe/details/${ClasseId}`); // Redirect to the details page with userId
   };
   const handleViewEtudent = (ClasseId) => {
-    navigate(`/Classe/etudentaffecter/${ClasseId}`); // Redirect to the details page with userId
+    navigate(`/Classe/details/${ClasseId}?action=etudentaffecté`); // Redirect to the details page with userId
   };
   const handleViewEmploi = (ClasseId) => {
-    navigate(`/Classe/emploi/${ClasseId}`); // Redirect to the details page with userId
+    navigate(`/Classe/details/${ClasseId}?action=emploidutemps`); // Redirect to the details page with userId
   };
   const paginatedDataWithNumbers = calculateClassNumbers(paginatedData);
   return (
@@ -177,7 +177,7 @@ const ClassList = () => {
            className="w-1/5 flex items-center justify-center px-4 py-2 rounded-md bg-blue-600 text-white shadow hover:bg-blue-700" >
            
             <UserPlus />
-            <span>Ajouter un Étudiant</span>
+            <span>Ajouter un Classe</span>
 
           </Button>
  

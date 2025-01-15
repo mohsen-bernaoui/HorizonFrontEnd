@@ -148,11 +148,12 @@ export default function Etudentaffecter() {
     };
 
     return (
-        <div className="container mx-auto py-10 px-8">
-            <h1 className="text-3xl font-bold mb-6">Détails de l'utilisateur</h1>
-            <div className="flex flex-col lg:flex-row gap-6">
+        <div className="">
+            
+       
                 <Card className="flex-grow sm:w-full w-72">
                     <CardHeader>
+                    <h1 className="text-3xl font-bold mb-6">Détails de l'utilisateur</h1>
                         <CardTitle className="flex items-center">
                             <UserCircle className="mr-2 h-6 w-6" />
                             Etudent affecteé
@@ -284,14 +285,7 @@ export default function Etudentaffecter() {
                         <div className="mt-6 flex justify-end space-x-2"></div>
                     </CardContent>
                 </Card>
-                <ClasseDetailsSidePanel
-                    lastUpdated={
-                        classe?.dateCreated && !isNaN(new Date(classe.dateCreated).getTime())
-                            ? formatDate(classe.dateCreated)
-                            : "Inconnu"
-                    }
-                />
-            </div>
+          
         </div>
     )
 

@@ -100,17 +100,19 @@ export default function ClassDetails() {
     }
     console.log('Students de detail:', editedclasse?.students)
     return (
-        <div className="container mx-auto py-10 px-8">
-            <h1 className="text-3xl font-bold mb-6">Détails de classe</h1>
-            <div className="flex flex-col lg:flex-row gap-6">
+        <div className="">
+           
+           
                 <Card className="flex-grow sm:w-full w-72">
                     <CardHeader>
+                    <h1 className="text-3xl font-bold mb-6">Détails de classe</h1>
                         <CardTitle className="flex items-center">
                             <School  className="mr-2 h-6 w-6" />
                             Informations de la classe
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
+                   
                         <div className="mb-6">
                             <h2 className="text-2xl font-semibold">
                                 {editedclasse?.level || "Niveau non spécifié"} - {editedclasse?.formationId?.name || "Formation inconnue"}
@@ -221,14 +223,8 @@ export default function ClassDetails() {
                         <div className="mt-6 flex justify-end space-x-2"></div>
                     </CardContent>
                 </Card>
-                <ClasseDetailsSidePanel
-                    lastUpdated={
-                        classe?.dateCreated && !isNaN(new Date(classe.dateCreated).getTime())
-                            ? formatDate(classe.dateCreated)
-                            : "Inconnu"
-                    }
-                />
-            </div>
+               
+           
         </div>
     );
 }
