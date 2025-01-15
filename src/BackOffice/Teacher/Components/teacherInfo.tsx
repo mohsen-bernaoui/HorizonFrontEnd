@@ -13,7 +13,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { useParams } from "react-router-dom";
-import { useGetTeacherById } from "@/hooks/useTeacher";
+import { useGetTeacherById, useGetTeacherSchedule } from "@/hooks/useTeacher";
 import { formatDate } from "@/utils/dateFormat";
 import UpdateTeacherModal from "./updateTeacher";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,53 @@ export function TeacherInfo() {
 
   const { userId } = useParams();
   const { data: teacher, isLoading, isError } = useGetTeacherById(userId);
+
+    const { data: schedule } = useGetTeacherSchedule(userId);
+  
+    const calculateTotalHours = () => {
+      let totalMinutes = 0;
+  
+      schedule?.forEach((scheduleItem) => {
+        scheduleItem.days.forEach((dayItem) => {
+          dayItem.times.forEach((timeItem) => {
+            // Only include periods where the teacher matches userId
+            if (timeItem.teacher._id === userId) {
+              const [startHour, startMinute] = timeItem.start.split(":").map(Number);
+              const [endHour, endMinute] = timeItem.end.split(":").map(Number);
+  
+              // Convert time to minutes and calculate duration
+              const startInMinutes = startHour * 60 + startMinute;
+              const endInMinutes = endHour * 60 + endMinute;
+              totalMinutes += endInMinutes - startInMinutes;
+            }
+          });
+        });
+      });
+  
+      // Convert total minutes to hours
+      const totalHours = Math.floor(totalMinutes / 60);
+      const remainingMinutes = totalMinutes % 60;
+  
+      return `${totalHours}h ${remainingMinutes}min`;
+    };
+  
+    const totalHours = calculateTotalHours();
+
+    const calculateTotalStudents = () => {
+      let totalStudents = 0;
+    
+      schedule?.forEach((scheduleItem) => {
+        if (scheduleItem.classId?.students?.length) {
+          totalStudents += scheduleItem.classId.students.length;
+        }
+      });
+    
+      return totalStudents;
+    };
+
+    const totalStudents = calculateTotalStudents();
+
+
   const handleUpdate = () => {
     setIsDialogOpen(true);
   };
@@ -161,14 +208,14 @@ export function TeacherInfo() {
               <div className="flex flex-col items-center p-2 bg-muted rounded-lg">
                 <GraduationCap className="h-5 w-5 mb-1" />
                 <span className="text-sm font-medium">Classes par Semaine</span>
-                <span className="text-2xl font-bold">20 Heures</span>
+                <span className="text-2xl font-bold">{totalHours}</span>
               </div>
               <div className="flex flex-col items-center p-2 bg-muted rounded-lg">
                 <Users className="h-5 w-5 mb-1" />
                 <span className="text-sm font-medium">
                   Nombre total d'étudiants
                 </span>
-                <span className="text-2xl font-bold">100</span>
+                <span className="text-2xl font-bold">{totalStudents}</span>
               </div>
             </div>
           </div>

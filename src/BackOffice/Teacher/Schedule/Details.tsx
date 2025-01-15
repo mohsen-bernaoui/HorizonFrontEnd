@@ -121,7 +121,7 @@ export default function TeacherSchedule() {
                       return (
                         <TableCell key={timePeriod}>
                           <div className="w-full h-full border-gray-200">
-                            {timeSlot ? (
+                            {timeSlot && timeSlot.teacher._id === userId ? (
                               <div
                                 className={`w-full h-full rounded p-1 shadow-lg border-l-2 ${timePeriodStyle.bg} ${timePeriodStyle.border}`}
                               >
