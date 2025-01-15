@@ -1,192 +1,225 @@
 import * as React from "react";
 import {
-  AudioWaveform,
-  BookOpen,
-  Bot,
-  Command,
-  Frame,
-  GalleryVerticalEnd,
-  Map,
-  PieChart,
-  Settings2,
-  SquareTerminal,
+  User,
+  Users,
+  UserCog,
+  School,
+  Home,
+  GraduationCap,
+  BookText,
 } from "lucide-react";
-
-import { NavMain } from "@/SideBar/SidebarContent/nav-main";
-import { NavProjects } from "@/SideBar/SidebarContent/nav-projects";
-import { NavUser } from "@/SideBar/SidebarContent/nav-user";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarRail,
-  SidebarInset,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
   SidebarProvider,
   SidebarTrigger,
+  SidebarInset,
 } from "@/components/ui/sidebar";
-import { Outlet } from "react-router-dom";
+import { Separator } from "@/components/ui/separator";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { NavUser } from "@/SideBar/SidebarContent/nav-user";
+import { getUserName, getUserRole } from "@/utils/auth";
+import { Collapsible } from "@/components/ui/collapsible";
 
-import Footer from "@/Layout/Footer/Footer";
-import { getUserName } from "@/utils/auth";
+const getFilteredNavMain = () => {
+  const role = getUserRole();
 
-// This is sample data.
-const data = {
-  user: {
-    name: getUserName(),
-    avatar: `https://api.dicebear.com/6.x/initials/svg?seed=${getUserName()}`,
-  },
-  teams: [
+  const navMain = [
     {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
-  navMain: [
-    {
-      title: "Playground",
-      url: "#",
-      icon: SquareTerminal,
-      isActive: true,
+      title: "Personnel et Étudiants",
       items: [
+        { title: "Étudiants", url: "/Etudiants", icon: User },
+        { title: "Enseignants", url: "/Enseignant", icon: Users },
         {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-        {
-          title: "Listes Des Utilisateurs",
-          url: "/List-Sub-Admin",
-        },
+          title: "Liste des Utilisateurs",
+          url: "/list-sub-admin",
+          icon: UserCog,
+        }
       ],
     },
     {
-      title: "Models",
-      url: "#",
-      icon: Bot,
+      title: "Ressources",
       items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
+        { title: "Classes", url: "/Classe", icon: Home },
+        { title: "Formation", url: "/Formations", icon: GraduationCap },
+        { title: "Cours", url: "/Courses", icon: BookText },
+        { title: "Salles", url: "/Salles", icon: School },
       ],
     },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: Map,
-    },
-  ],
+  ];
+
+  if (role === "sub-admin") {
+    return navMain.map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => item.title !== "Liste des Utilisateurs"
+      ),
+    }));
+  }
+
+  return navMain;
 };
 
-function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+function NavItem({
+  item,
+  collapsed,
+}: {
+  item: { title: string; url: string; icon?: React.ElementType };
+  collapsed: boolean;
+}) {
+  const Icon = item.icon || React.Fragment;
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="icon" {...props}>
-        <SidebarContent>
-          <NavMain items={data.navMain} />
-          <NavProjects projects={data.projects} />
-        </SidebarContent>
-        <SidebarFooter>
-          <NavUser user={data.user} />
-        </SidebarFooter>
-        <SidebarRail />
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-          </div>
-        </header>
-        <main>
-          <Outlet />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link
+                to={item.url}
+                className={cn(
+                  "flex items-center gap-2 py-2",
+                  collapsed ? "justify-center" : "px-2"
+                )}
+              >
+                {item.icon && <Icon className="h-4 w-4" />}
+                {!collapsed && <span>{item.title}</span>}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </TooltipTrigger>
+        {collapsed && (
+          <TooltipContent side="right">{item.title}</TooltipContent>
+        )}
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
-export default AppSidebar;
+function NavGroup({
+  group,
+  collapsed,
+}: {
+  group: {
+    title: string;
+    items: Array<{ title: string; url: string; icon?: React.ElementType }>;
+  };
+  collapsed: boolean;
+}) {
+  return (
+    <SidebarMenu>
+      <Collapsible defaultOpen className="group/collapsible">
+        {!collapsed && (
+          <div className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground">
+            {group.title}
+          </div>
+        )}
+        {group.items.map((item) => (
+          <NavItem key={item.title} item={item} collapsed={collapsed} />
+        ))}
+      </Collapsible>
+    </SidebarMenu>
+  );
+}
+
+export default function AppSidebarFrancais() {
+  const location = useLocation();
+  const pathnames = location.pathname.split("/").filter(Boolean);
+  const [collapsed, setCollapsed] = React.useState(false);
+  const filteredNavMain = getFilteredNavMain();
+
+  return (
+    <SidebarProvider>
+      <div className="flex h-screen w-full">
+        <Sidebar
+          className={cn(
+            "border-r transition-all duration-300 ease-in-out",
+            collapsed ? "w-16" : "w-64"
+          )}
+          collapsible="icon"
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+        >
+          <SidebarHeader className="p-4">
+            {!collapsed && (
+              <h2 className="text-lg font-semibold">Horizon Formation</h2>
+            )}
+          </SidebarHeader>
+          <SidebarContent>
+            {filteredNavMain.map((group) => (
+              <NavGroup key={group.title} group={group} collapsed={collapsed} />
+            ))}
+          </SidebarContent>
+          <SidebarFooter className="p-4">
+            <NavUser
+              user={{
+                name: getUserName(),
+                avatar: `https://api.dicebear.com/6.x/initials/svg?seed=${getUserName()}`,
+              }}
+            />
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset className="flex flex-1 flex-col w-full h-full overflow-hidden">
+          <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b">
+            <SidebarTrigger onClick={() => setCollapsed(!collapsed)} />
+            <Separator orientation="vertical" className="h-4 mr-2" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink
+                    as={Link}
+                    to="/"
+                    className="text-foreground hover:text-primary"
+                  >
+                    Tableau de bord
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                {pathnames.map((segment, index) => {
+                  const url = `/${pathnames.slice(0, index + 1).join("/")}`;
+                  return (
+                    <React.Fragment key={url}>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbLink as={Link} to={url}>
+                          {segment.replace(/-/g, " ")}
+                        </BreadcrumbLink>
+                      </BreadcrumbItem>
+                    </React.Fragment>
+                  );
+                })}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </header>
+          <main className="flex-1 w-full p-4 overflow-auto">
+            <Outlet />
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
