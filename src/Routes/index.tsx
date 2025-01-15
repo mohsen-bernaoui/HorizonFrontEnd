@@ -9,6 +9,13 @@ import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
 import TeacheList from "@/BackOffice/Teacher/List";
 import AjouterEtudiant from "@/BackOffice/Student/Add";
+import FormationList from "@/BackOffice/Formation/List";
+import AddFormation from "@/BackOffice/Formation/Add";
+import EditFormation from "@/BackOffice/Formation/Edit";
+import FormationDetails from "@/BackOffice/Formation/details";
+import CourseList from "@/BackOffice/courses/List";
+import AddCourse from "@/BackOffice/courses/add";
+import EditCourse from "@/BackOffice/courses/Edit";
 import AjouterClasse from "@/BackOffice/Class/add";import AjouterEnseignant from "@/BackOffice/Teacher/Add";
 import AjouterSalle from "@/BackOffice/Salle/addSalle"
 import UserDetails from "@/BackOffice/Student/Details";
@@ -18,7 +25,13 @@ import Schedule from "@/BackOffice/Class/emploidetemps";import TeacherDetails fr
 import SalaryList from "@/BackOffice/Teacher/Salary/List";
 import MainTeacherDetails from "@/BackOffice/Teacher/MainDetails";import SalleList from "@/BackOffice/Salle/listSalle";
 import UpdateSalle from "@/BackOffice/Salle/EditSalle"
-import MainclassDetails from "@/BackOffice/Class/MainclassDetails";
+import MainclassDetails from "@/BackOffice/Class/MainclassDetails";import AddAbsences from "@/BackOffice/Absences/addAbsences";
+import ViewAbsences from "@/BackOffice/Absences/viewAbsences";
+import AddGrades from "@/BackOffice/Grades/Add";
+import GetGradeByStudent from "@/BackOffice/Grades/GetGradeByStudent";
+import AddDiplome from "@/BackOffice/Diplomes/Add";
+import ViewDiploma from "@/BackOffice/Diplomes/ViewDiploma";
+
 // Define your routes
 const router = createBrowserRouter([
   {
@@ -98,6 +111,150 @@ const router = createBrowserRouter([
           <RequireAuth allowUnAuth={true}>
               <UpdateSalle/>
           </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <SalleList/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/addSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <AjouterSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <SalleList/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/addSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <AjouterSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Salles/UpdateSalle",
+        element: (
+          <RequireAuth allowUnAuth={true}>
+              <UpdateSalle/>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <FormationList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddFormation />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/update/:id",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <EditFormation />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Formations/details/:formationId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <FormationDetails />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Absence/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddAbsences/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/Absence/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ViewAbsences/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Notes/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddGrades/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/Notes/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <GetGradeByStudent/>
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <CourseList />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses/Ajouter",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddCourse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Courses/update/:id",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <EditCourse />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Diplomes/Ajouter/:classId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <AddDiplome />
+            </RequireAuth>
+        ),
+      },
+      {
+        path: "/Etudiants/Diplomes/:studentId",
+        element: (
+            <RequireAuth allowUnAuth={true}>
+              <ViewDiploma/>
+            </RequireAuth>
         ),
       },
       {
