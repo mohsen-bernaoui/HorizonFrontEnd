@@ -70,6 +70,7 @@ const getFilteredNavMain = () => {
         { title: "Formation", url: "/Formations", icon: GraduationCap },
         { title: "Cours", url: "/Courses", icon: BookText },
         { title: "Salles", url: "/Salles", icon: School },
+        { title: "Factures", url: "/Factures", icon: BookText },
       ],
     },
   ];

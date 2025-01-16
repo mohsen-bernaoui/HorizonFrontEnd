@@ -39,6 +39,8 @@ import { getUserName } from "@/utils/auth";
 import UserTable from "@/BackOffice/User/List-SubAdmin/UserTable";
 import UserProfile from "@/BackOffice/User/Profile-SubAdmin/UserProfile";
 import UserEdit from "@/BackOffice/User/Edit-SubAdmin/UserEdit";
+import InvoiceList from "@/BackOffice/Invoice/List";
+import InvoiceDetails from "@/BackOffice/Invoice/Details";
 const username = getUserName();
 // Admin routes
 const adminRoutes = [
@@ -332,6 +334,26 @@ const sharedRoutes = [
       <RequireAuth>
         <ProtectedRoute roles={["admin", "sub-admin"]}>
           <MainclassDetails />
+        </ProtectedRoute>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/Factures/details/:invoiceId",
+    element: (
+      <RequireAuth>
+        <ProtectedRoute roles={["admin", "sub-admin"]}>
+          <InvoiceDetails />
+        </ProtectedRoute>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/Factures",
+    element: (
+      <RequireAuth>
+        <ProtectedRoute roles={["admin", "sub-admin"]}>
+          <InvoiceList />
         </ProtectedRoute>
       </RequireAuth>
     ),

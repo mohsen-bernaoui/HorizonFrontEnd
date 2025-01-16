@@ -135,3 +135,14 @@ export const useFetchStudents = (filters) => {
       }
     );
   };
+  export const useGetFormationByStudentId = (StudentId) => {
+    return useQuery({
+      queryKey: ["student", StudentId],
+      queryFn: async () => {
+        if (!StudentId) throw new Error("Student ID is required");
+        const { data } = await axios.get(`${url}/getFormationByStudentId/${StudentId}`);
+        return data;
+      },
+      enabled: !!StudentId,
+    });
+  };
