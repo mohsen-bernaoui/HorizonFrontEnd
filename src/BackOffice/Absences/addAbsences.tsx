@@ -12,6 +12,7 @@ import { Table, TableHeader, TableBody,TableRow,TableHead,TableCell, } from "@/c
 import { Select, SelectItem, SelectContent, SelectTrigger } from "@/components/ui/select";
 import { FormProvider } from "react-hook-form";
 import { Plus, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 
@@ -26,6 +27,7 @@ const formSchema = z.object({
 
 
 export default function AddAbsences ()  {
+  const navigate = useNavigate(); 
   const { classId } = useParams<{ classId: string }>();
   const [courseError, setCourseError] = useState(""); // State for course error
   const { data: students = [], isLoading: studentsLoading, error: studentsError } = useStudentsByClass(classId);
@@ -43,6 +45,13 @@ useEffect(() => {
     setSelectedStudents(initialState);
   }
 }, [students]); 
+
+const handleBackClick = () => {
+  form.reset();
+
+  navigate("/Classe"); 
+};
+
   
   
   
@@ -294,7 +303,7 @@ useEffect(() => {
         <div className="flex flex-col sm:flex-row gap-4 justify-between items-center p-5 w-full">
         <Button
           className="w-full sm:w-auto bg-gray-700 text-white hover:bg-gray-600 flex items-center gap-2"
-          onClick={() => navigate("/formations")}
+          onClick={handleBackClick}
           variant="default"
         >
           <ArrowLeft className="h-5 w-5" /> Retour
@@ -308,13 +317,6 @@ useEffect(() => {
           <Plus className="h-5 w-5" /> Enregistrer
         </Button>
       </div>
-
-        {/* <button
-          type="submit"
-          className="mt-4 w-36 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600"
-        >
-          Enregistrer
-        </button> */}
       </form>
     </Card>
     </FormProvider>

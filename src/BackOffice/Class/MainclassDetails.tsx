@@ -4,6 +4,7 @@ import { ClasseDetailsSidePanel } from "./Components/ClasseDetailsSidePanel";
 import ClassDetails from "./Details";
 import Etudentaffecter from "./etudentaffecter";
 import Schedule from "./emploidetemps";
+import Diplomes from "../Diplomes/Add";
 const MainclassDetails: React.FC = () => {
   const [selectedAction, setSelectedAction] = useState<string>("Detailclasse");
   const [searchParams] = useSearchParams();
@@ -23,6 +24,8 @@ const MainclassDetails: React.FC = () => {
         return <Etudentaffecter/>;
       case "emploidutemps":
         return <Schedule/>
+      case "remiseDiplome":
+        return <Diplomes/>
       default:
         return <div>Sélectionnez une action pour voir le contenu</div>;
     }

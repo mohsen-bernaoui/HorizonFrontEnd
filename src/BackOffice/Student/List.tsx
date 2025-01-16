@@ -312,10 +312,6 @@ const StudentList = () => {
                               <Star />
                               <span>Notes</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <FileText />
-                              <span>Bulletins</span>
-                            </DropdownMenuItem>
                             <DropdownMenuItem
                             onClick={() => navigate(`/Etudiants/Diplomes/${student._id}`)}
                             >

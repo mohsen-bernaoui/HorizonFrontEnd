@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus, ArrowLeft } from "lucide-react"; 
 import { Bell } from "@mynaui/icons-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -28,12 +29,19 @@ const formSchema = z.object({
 });
 
 export default function AddDiplomas() {
+  const navigate = useNavigate(); 
   const { classId } = useParams();
   const { data: students = [], isLoading: studentsLoading } = useStudentsByClass(classId);
   const addDiplomaMutation = useAddDiploma();
   const { data: diplomasData = {}, isLoading: diplomasLoading } = useGetDiplomasByClassId(classId);
 
-
+  const handleBackClick = () => {
+    setSelectedStudents([]);
+    form.reset();
+  
+    navigate("/Classe"); 
+  };
+  
   // État pour les étudiants sélectionnés
   const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -184,6 +192,7 @@ export default function AddDiplomas() {
             <Button
               className="w-full sm:w-auto bg-gray-700 text-white hover:bg-gray-600 flex items-center gap-2"
               variant="default"
+              onClick={handleBackClick}
             >
               <ArrowLeft className="h-5 w-5" /> Retour
             </Button>

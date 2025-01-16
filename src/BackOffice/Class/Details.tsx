@@ -78,7 +78,7 @@ export default function ClassDetails() {
     }, [classe]);
     
     const handleSave = async (values: z.infer<typeof formSchema>) => {
-        console.log("Form submitted with values: ", values); // Log des données soumises
+        // console.log("Form submitted with values: ", values); // Log des données soumises
         setIsEditing(false);
         try {
             editClasse(values); // Appel de la mutation
@@ -98,7 +98,7 @@ export default function ClassDetails() {
     if (isError) {
         return <p>Une erreur est survenue lors du chargement des données.</p>;
     }
-    console.log('Students de detail:', editedclasse?.students)
+    // console.log('Students de detail:', editedclasse?.students)
     return (
         <div className="">
            

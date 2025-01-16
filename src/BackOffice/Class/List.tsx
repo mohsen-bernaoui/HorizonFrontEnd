@@ -33,7 +33,7 @@ import FilterHeader from "./Components/FilterHeader";
 import { useFormations } from "@/hooks/useFormation";
 import { useDeleteClass } from "@/hooks/useClasse";
 import {  useNavigate } from "react-router-dom";
-import { Archive, CalendarFold, ChevronDown, EllipsisVertical, Eye, Filter, UserPlus, UsersRound, UserX } from "lucide-react";
+import { Archive, CalendarFold, ChevronDown, EllipsisVertical, Eye, Filter, UserPlus, UsersRound, UserX ,Award,NotebookPen,CalendarX} from "lucide-react";
 import DeleteConfirmationDialog from "./Components/DeleteConfirmationDialog";
 
 const ClassList = () => {
@@ -155,6 +155,15 @@ const ClassList = () => {
   };
   const handleViewEmploi = (ClasseId) => {
     navigate(`/Classe/details/${ClasseId}?action=emploidutemps`); // Redirect to the details page with userId
+  };
+  const handleViewDiplome = (ClassId) => {
+    navigate(`/Diplomes/Ajouter/${ClassId}`);
+  };
+  const handleAddGrades = (ClassId) => {
+    navigate(`/Notes/Ajouter/${ClassId}`);
+  };
+  const handleAddAbsences = (ClassId) => {
+    navigate(`/Absence/Ajouter/${ClassId}`);
   };
   const paginatedDataWithNumbers = calculateClassNumbers(paginatedData);
   return (
@@ -300,6 +309,25 @@ const ClassList = () => {
                         <DropdownMenuItem onClick={() => handleViewEmploi(classe._id)}>
                           <CalendarFold />
                           <span> L'emploi du temps </span>
+                          <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleAddAbsences(classe._id)}>
+                          <CalendarX />
+                          <span> Absences </span>
+                          <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+
+                        <DropdownMenuItem onClick={() => handleAddGrades(classe._id)}>
+                          <NotebookPen />
+                          <span> Les notes </span>
+                          <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleViewDiplome(classe._id)}>
+                          <Award />
+                          <span> Remise du Diplome </span>
                           <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />

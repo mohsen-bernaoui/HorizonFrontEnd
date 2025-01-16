@@ -7,6 +7,7 @@ import {
   Home,
   GraduationCap,
   BookText,
+  Receipt,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ const getFilteredNavMain = () => {
         { title: "Formation", url: "/Formations", icon: GraduationCap },
         { title: "Cours", url: "/Courses", icon: BookText },
         { title: "Salles", url: "/Salles", icon: School },
-        { title: "Factures", url: "/Factures", icon: BookText },
+        { title: "Factures", url: "/Factures", icon: Receipt },
       ],
     },
   ];
