@@ -58,6 +58,17 @@ const InvoiceService = {
     }
   },
 
+  getInvoiceByStudentId: async (id) => {
+    try {
+      const response = await axiosInstance.get(`/getInvoiceById/${id}`);
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message ||
+          "An error occurred while fetching the invoice"
+      );
+    }
+  },
 
 };
 
