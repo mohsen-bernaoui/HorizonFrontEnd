@@ -8,16 +8,16 @@ const url = "http://localhost:3000/diploma";
 //Add Diploma
 export const useAddDiploma = () => {
     return useMutation({
-      mutationFn: async ({ studentIds, classId, dateIssued }) => {
+      mutationFn: async ({ studentIds, classeId, dateIssued }) => {
         // Validation locale avant d'envoyer la requête
-        if (!studentIds || !classId || !dateIssued || studentIds.length === 0) {
+        if (!studentIds || !classeId || !dateIssued || studentIds.length === 0) {
           throw new Error("Tous les champs sont obligatoires, y compris les étudiants.");
         }
   
         // Envoi de la requête au backend
         const { data } = await axios.post(`${url}/addiploma`, {
           studentIds,
-          classId,
+          classeId,
           dateIssued,
         });
   
