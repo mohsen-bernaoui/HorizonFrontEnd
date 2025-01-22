@@ -78,19 +78,22 @@ export function NavUser({
               </div>
             </DropdownMenuLabel>
             <DropdownMenuGroup>
+            <a href={`/profile/${username}`}>
+
               <DropdownMenuItem>
                 <BadgeCheck />
-                <a href={`/profile/${username}`}>Profile</a>
+                Profile
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              </a>
+              {/* <DropdownMenuItem>
                 <ComponentPlaceholderIcon />
                 Billing
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Bell />
                 Notifications
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+              // </DropdownMenuItem> */}
+            </DropdownMenuGroup> 
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
