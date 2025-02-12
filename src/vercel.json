@@ -13,5 +13,13 @@
             "src": "/(.*)",
             "dest": "/"
         }
-    ]
+    ],
+    "build": {
+        "env": {
+            "VITE_BUILD_MODE": "production"
+        },
+        "commands": {
+            "build": "npm run build"
+        }
+    }
 }
