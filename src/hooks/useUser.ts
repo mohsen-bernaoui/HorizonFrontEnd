@@ -2,7 +2,7 @@ import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useToast } from "@/hooks/use-toast";
 
-const url = "http://localhost:3000/user";
+const url = "horizon-back-end.vercel.app/user";
 
 export const useGetUsers = () => {
     return useQuery("users", async () => {

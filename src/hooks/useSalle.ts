@@ -2,7 +2,7 @@ import axios from "axios";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
 
-const url = "http://localhost:3000/salle";
+const url = "horizon-back-end.vercel.app/salle";
 
 const handleApiError = (error: any, defaultMessage: string) => {
   console.error(error);

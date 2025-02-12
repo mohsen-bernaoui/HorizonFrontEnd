@@ -3,7 +3,7 @@ import { useQuery,useMutation,useQueryClient} from "react-query";
 import toast from "react-hot-toast";
 
 
-const url = "http://localhost:3000/course";
+const url = "horizon-back-end.vercel.app/course";
 
 
 

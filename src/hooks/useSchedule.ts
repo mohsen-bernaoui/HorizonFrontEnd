@@ -2,7 +2,7 @@ import axios from "axios";
 import { useQuery } from "react-query";
 import toast from "react-hot-toast";
 
-const url = "http://localhost:3000/schedule";
+const url = "horizon-back-end.vercel.app/schedule";
 
 const emptySchedule = [
     { day: "lundi", times: [] },
