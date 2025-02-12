@@ -1,4 +1,4 @@
-import AppSidebar from "@/Sidebar/app-sidebar";
+import AppSidebar from "@/SideBar/sidebar";
 import {
   Breadcrumb,
   BreadcrumbItem,

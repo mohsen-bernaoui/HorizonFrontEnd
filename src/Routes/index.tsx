@@ -36,7 +36,7 @@ import UserProfile from "@/BackOffice/User/Profile-SubAdmin/UserProfile";
 import UserEdit from "@/BackOffice/User/Edit-SubAdmin/UserEdit";
 import InvoiceList from "@/BackOffice/Invoice/List";
 import InvoiceDetails from "@/BackOffice/Invoice/Details";
-import AppSidebarFrancais from "@/Sidebar/app-sidebar";
+import AppSidebarFrancais from "@/SideBar/sidebar";
 const username = getUserName();
 // Admin routes
 const adminRoutes = [
