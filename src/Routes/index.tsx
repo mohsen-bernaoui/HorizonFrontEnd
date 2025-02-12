@@ -3,7 +3,7 @@ import ProtectedRoute from "./ProtectedRoutes";
 import LoginComponent from "../Auth/login";
 import CreateSubAdmin from "@/BackOffice/User/Create-SubAdmin/create-sub-admin";
 import Dashboard from "@/BackOffice/Dashboard/Dashboard";
-import RequireAuth from "@/Routes/RequireAuth ";
+import RequireAuth from "@/Routes/RequireAuth";
 import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
 import TeacherList from "@/BackOffice/Teacher/List";
