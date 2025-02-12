@@ -2,7 +2,7 @@ import axios from "axios";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
 
-const url = "horizon-back-end.vercel.app/grade";
+const url = "https://horizon-back-end-git-main-mohsen-bernaouis-projects.vercel.app/grade";
 
 //Add grades
 export const useAddGrade = () => {

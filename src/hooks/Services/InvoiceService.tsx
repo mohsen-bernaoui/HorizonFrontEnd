@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "horizon-back-end.vercel.app/invoice";
+const BASE_URL = "https://horizon-back-end-git-main-mohsen-bernaouis-projects.vercel.app/invoice";
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
