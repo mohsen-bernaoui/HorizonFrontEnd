@@ -1,25 +1,18 @@
 {
     "builds": [
-        {
-            "src": "vite.config.ts",
-            "use": "@vercel/static-build",
-            "config": {
-                "outputDirectory": "dist"
-            }
+      {
+        "src": "vite.config.ts",
+        "use": "@vercel/static-build",
+        "config": {
+          "outputDirectory": "dist"
         }
+      }
     ],
     "routes": [
-        {
-            "src": "/(.*)",
-            "dest": "/"
-        }
-    ],
-    "build": {
-        "env": {
-            "VITE_BUILD_MODE": "production"
-        },
-        "commands": {
-            "build": "npm run build"
-        }
-    }
-}
+      {
+        "src": "/(.*)",
+        "dest": "/"
+      }
+    ]
+  }
+  
