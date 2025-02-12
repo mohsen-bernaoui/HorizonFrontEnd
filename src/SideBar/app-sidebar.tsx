@@ -10,13 +10,6 @@ import {
   Receipt,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -61,7 +54,7 @@ const getFilteredNavMain = () => {
           title: "Liste des Utilisateurs",
           url: "/list-sub-admin",
           icon: UserCog,
-        }
+        },
       ],
     },
     {

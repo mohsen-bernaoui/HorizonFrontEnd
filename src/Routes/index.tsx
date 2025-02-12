@@ -3,7 +3,6 @@ import ProtectedRoute from "./ProtectedRoutes";
 import LoginComponent from "../Auth/login";
 import CreateSubAdmin from "@/BackOffice/User/Create-SubAdmin/create-sub-admin";
 import Dashboard from "@/BackOffice/Dashboard/Dashboard";
-import AppSidebar from "@/Sidebar/app-sidebar";
 import RequireAuth from "@/Routes/RequireAuth ";
 import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
@@ -13,10 +12,6 @@ import AjouterClasse from "@/BackOffice/Class/add";
 import AjouterEnseignant from "@/BackOffice/Teacher/Add";
 import AjouterSalle from "@/BackOffice/Salle/addSalle";
 import UserDetails from "@/BackOffice/Student/Details";
-import ClassDetails from "@/BackOffice/Class/Details";
-import Etudentaffecter from "@/BackOffice/Class/etudentaffecter";
-import Schedule from "@/BackOffice/Class/emploidetemps";
-import TeacherDetails from "@/BackOffice/Teacher/Details";
 import SalaryList from "@/BackOffice/Teacher/Salary/List";
 import MainTeacherDetails from "@/BackOffice/Teacher/MainDetails";
 import SalleList from "@/BackOffice/Salle/listSalle";
@@ -41,6 +36,7 @@ import UserProfile from "@/BackOffice/User/Profile-SubAdmin/UserProfile";
 import UserEdit from "@/BackOffice/User/Edit-SubAdmin/UserEdit";
 import InvoiceList from "@/BackOffice/Invoice/List";
 import InvoiceDetails from "@/BackOffice/Invoice/Details";
+import AppSidebarFrancais from "@/Sidebar/app-sidebar";
 const username = getUserName();
 // Admin routes
 const adminRoutes = [
@@ -387,7 +383,7 @@ const router = createBrowserRouter([
     element: (
       <RequireAuth>
         <>
-          <AppSidebar />
+          <AppSidebarFrancais />
         </>
       </RequireAuth>
     ),
