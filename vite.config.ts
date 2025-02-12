@@ -6,7 +6,7 @@ import path from 'path'
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: 'dist', // Change the output directory to 'dist'
+    outDir: 'public', // Change the output directory to 'public'
     rollupOptions: {
       output: {
         manualChunks(id) {
