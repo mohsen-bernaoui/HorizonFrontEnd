@@ -2,7 +2,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 
-const url = "https://horizon-back-end-git-main-mohsen-bernaouis-projects.vercel.app/invoice";
+const url = "https://horizon-back-end.vercel.app//invoice";
 
 export const useGetAllInvoices = (p0: { query: any; }) => {
     return useQuery({
