@@ -43,7 +43,7 @@ export const useGetUserById = (username) => {
     return useQuery({
         queryKey: ["user", username],
         queryFn: async () => {
-            if (!username) throw new Error("User ID is required");
+            if (!username) throw new Error("Username ID is required");
             const { data } = await axios.get(`${url}/getById/${username}`);
             return data;
         },
