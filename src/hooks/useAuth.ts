@@ -9,7 +9,7 @@ export const useLogin = () => {
 
     return useMutation(
         async (credentials: { username: string; password: string }) => {
-            const { data } = await axios.post(`${url}/login`, credentials);
+            const { data } = await axios.post(`${url}/login`, credentials, { withCredentials: true });
             const { token } = data;
             localStorage.setItem("token", token);
             window.location.reload();
