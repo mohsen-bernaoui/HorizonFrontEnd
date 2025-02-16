@@ -6,9 +6,12 @@ import { Trash, Download } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
+import { useToast } from '@/hooks/use-toast';
 
 export default function ViewDiploma() {
     const { studentId } = useParams();
+    const { toast } = useToast();
+
     const { data, isLoading: loading, error } = useDiplomaDetailsByStudentId(studentId);
     const diplomas = data?.diplomas || [];
     const studentInfo = data?.student?.personalInfo || {};
@@ -21,10 +24,17 @@ export default function ViewDiploma() {
         if (confirmation) {
             deleteDiploma(diplomaId, {
                 onSuccess: () => {
-                    window.location.reload();
+                    toast({
+                        title: "Diplôme supprimé !",
+                        description: "Le diplôme a été supprimé avec succès.",
+                    });
                 },
                 onError: (error) => {
-                    toast.error("Erreur lors de la suppression du diplôme");
+                    toast({
+                        title: "Erreur lors de la suppression du diplôme.",
+                        description: error.response?.data?.message || "Une erreur s'est produite.",
+                        variant: "destructive",
+                    });
                 },
             });
         }
