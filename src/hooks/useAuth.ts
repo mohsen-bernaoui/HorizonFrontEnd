@@ -1,18 +1,18 @@
 import axios from "axios";
 import { useMutation } from "react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 const url = "https://horizon-back-end.vercel.app/user";
 
 export const useLogin = () => {
     const { toast } = useToast();
-
+    const navigate = useNavigate();
     return useMutation(
         async (credentials: { username: string; password: string }) => {
             const { data } = await axios.post(`${url}/login`, credentials, { withCredentials: true });
             const { token } = data;
             localStorage.setItem("token", token);
-            window.location.reload();
             return data;
         },
         {
@@ -21,6 +21,7 @@ export const useLogin = () => {
                     title: "Bienvenue !",
                     description: "Vous êtes maintenant connecté.",
                 });
+                navigate("/");
             },
             onError: (error) => {
                 toast({
@@ -36,12 +37,11 @@ export const useLogin = () => {
 
 export const useLogout = () => {
     const { toast } = useToast();
-
+    const navigate = useNavigate();
     return useMutation(
         async () => {
             await axios.get(`${url}/logout`);
             localStorage.removeItem("token");
-            window.location.reload();
         },
         {
             onSuccess: () => {
@@ -49,6 +49,7 @@ export const useLogout = () => {
                     title: "Déconnexion réussie !",
                     description: "Vous êtes maintenant déconnecté.",
                 });
+                navigate("/login");
             },
             onError: (error) => {
                 toast({
