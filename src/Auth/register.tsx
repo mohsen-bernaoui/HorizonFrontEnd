@@ -106,20 +106,17 @@ function RegisterComponent() {
     try {
       const message = await authService.register(formData);
       if (message === "User created") {
-        navigate("/home");
+        navigate("/list-sub-admin");
       } else {
         alert(message);
       }
     } catch (error) {
       console.error(error);
     }
-
-    console.log("Registration submitted:", formData);
   };
 
   return (
     <Card className="mx-auto max-w-sm">
-      
       <CardContent>
         <div className="space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">

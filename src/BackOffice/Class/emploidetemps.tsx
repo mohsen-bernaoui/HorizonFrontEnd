@@ -64,7 +64,7 @@ const daysOfWeekInFrench = Object.values(dayMap);
 const Schedule = () => {
     const { ClasseId } = useParams();
     const { data: schedule, isLoading, error } = useFetchSchedule(ClasseId);
-    console.log("schedule", schedule);
+    
     const { data: classe, isclassLoading, isError } = useGetClasseById(ClasseId);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedSlot, setSelectedSlot] = useState(null);
@@ -207,7 +207,7 @@ const Schedule = () => {
                 <ScheduleModal
                     isOpen={isModalOpen}
                     onClose={() => setIsModalOpen(false)} // Ferme le modal
-                    onSave={() => console.log("Slot saved")} // Action à réaliser sur sauvegarde
+                    onSave={() => console.log("")} // Action à réaliser sur sauvegarde
                 />
             )}
         </div>

@@ -117,7 +117,6 @@ export default function AddSalaryModal() {
       },
     };
     const formData = { ...updatedValues, teacherId: userId };
-    console.log(formData);
 
     addSalary.mutate(formData, {
       onSuccess: () => {

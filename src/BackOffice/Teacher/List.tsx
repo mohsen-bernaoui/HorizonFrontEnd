@@ -186,7 +186,7 @@ const teacherList = () => {
 
             <Button
               onClick={() => {
-                console.log("Archive students:", selectedteachers);
+              
               }}
               className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
             >

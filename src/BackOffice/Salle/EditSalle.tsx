@@ -16,7 +16,7 @@ const EditSalle = ({ salle, onCancel }: EditSalleProps) => {
   const updateSalle = useUpdateSalle();
 
   useEffect(() => {
-    console.log("Editing Salle:", salle);
+   
   }, [salle]);
 
   const handleSubmit = (e: React.FormEvent) => {

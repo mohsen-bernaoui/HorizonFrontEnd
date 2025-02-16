@@ -107,7 +107,7 @@ export default function AjouterEnseignant() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+   
     addTeacherMutation.mutate(values, {
       onSuccess: () => {
         form.reset();

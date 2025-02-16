@@ -1,4 +1,4 @@
-import React, { useState, useMemo} from "react";
+import React, { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CheckCircle,
@@ -134,7 +134,6 @@ function UserTable() {
     if (selectedUsers.length > 0) {
       if (showArchived) {
         // Implement delete logic
-        console.log(`Deleting users: ${selectedUsers.join(", ")}`);
       } else {
         archiveUsers(selectedUsers);
       }

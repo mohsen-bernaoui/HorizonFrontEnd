@@ -54,7 +54,7 @@ const formSchema = z.object({
 export default function TeacherDetails() {
   const { userId } = useParams(); // Fetch ID from the URL
   const { data: user, isLoading, isError } = useGetTeacherById(userId);
-  console.log(user);
+
   const { mutate: editTeacher } = useEditTeacher(userId);
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState(null);

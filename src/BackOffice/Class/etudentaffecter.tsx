@@ -69,8 +69,6 @@ export default function Etudentaffecter() {
     });
     useEffect(() => {
         if (classe) {
-            console.log("Données de la classe : ", classe);
-            console.log("Étudiants affectés :", classe?.students);
             form.reset({
                 formationId: classe.formationId?._id || "",
                 level: classe.level || "",
@@ -108,16 +106,13 @@ export default function Etudentaffecter() {
     const handleStudentSelect = (studentId) => {
         setSelectedStudents((prevSelectedStudents) => {
             const isAlreadySelected = prevSelectedStudents.includes(studentId);
-            console.log(
-                `Student ${studentId} ${isAlreadySelected ? "deselected" : "selected"}`
-            );
+            
             if (isAlreadySelected) {
                 return prevSelectedStudents.filter((id) => id !== studentId);
             } else {
                 return [...prevSelectedStudents, studentId];
             }
         });
-        console.log("slected", selectedStudents);
     };
       
     ////parit mt3a il modife 
@@ -129,8 +124,7 @@ export default function Etudentaffecter() {
 
     const handleSave = async () => {
         try {
-            console.log("ID de la classe :", classe?._id);
-            console.log("Étudiants sélectionnés :", selectedStudents);
+            
             if (!classe?._id) {
                 console.error("L'ID de la classe est manquant !");
                 return;

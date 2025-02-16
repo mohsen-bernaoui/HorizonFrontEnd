@@ -119,7 +119,7 @@ export default function UserDetails() {
     if (
       window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")
     ) {
-      console.log("Deleting user:", user.id);
+      
     }
   };
 

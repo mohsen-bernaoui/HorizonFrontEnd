@@ -85,7 +85,7 @@ const ClassList = () => {
     setCurrentPage(1);
   };
 
-  console.log("filters", filters);
+ 
 
 //prtie pour le selection de tableau 
   const handleClasseSelect = (classesId: string) => {
@@ -96,7 +96,7 @@ const ClassList = () => {
         return [...prevSelected, classesId];
       }
     });
-    console.log("slected", selectedStudents);
+ 
   };
 
   const handleSelectAll = () => {
@@ -137,7 +137,7 @@ const ClassList = () => {
   const handleConfirmDelete = async () => {
     try {
       for (const classeId of ClasseToDelete) {
-        console.log("idsss", classeId)
+      
         await deleteclasse(classeId);
       }
       setSelectedClasses([]);
@@ -205,7 +205,7 @@ const ClassList = () => {
             <Button
               onClick={() => {
                 // Add archive logic here
-                console.log("Archive students:", selectedStudents);
+             
               }}
               className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
             >

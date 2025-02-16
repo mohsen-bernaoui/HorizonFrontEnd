@@ -138,7 +138,7 @@ const StudentList = () => {
   const handleConfirmDelete = async () => {
     try {
       for (const studentId of studentsToDelete) {
-        console.log("idsss", studentId)
+       
         await deleteStudent(studentId); 
       }
       setSelectedStudents([]); 
@@ -187,7 +187,7 @@ const StudentList = () => {
             <Button
               onClick={() => {
                 // Add archive logic here
-                console.log("Archive students:", selectedStudents);
+              
               }}
               className="flex items-center justify-center px-4 py-2 rounded-md bg-yellow-500 text-white shadow hover:bg-yellow-600"
             >

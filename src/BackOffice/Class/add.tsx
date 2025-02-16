@@ -49,7 +49,6 @@ export default function AjouterClasse() {
             ...values,
             students: values.students.map(studentId => ({ studentId })), // Convertir en objets avec 'studentId'
         };
-        console.log("Données envoyées à l'API :", formattedValues); // Debug
 
         addClasseMutation.mutate(formattedValues, {
             onSuccess: () => {

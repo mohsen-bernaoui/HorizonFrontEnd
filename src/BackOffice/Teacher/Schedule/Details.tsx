@@ -14,7 +14,6 @@ import { useGetTeacherSchedule } from "@/hooks/useTeacher";
 export default function TeacherSchedule() {
   const { userId } = useParams();
   const { data: schedule, isLoading, isError } = useGetTeacherSchedule(userId);
-  console.log("schedule", schedule);
 
 
 

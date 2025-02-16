@@ -38,7 +38,7 @@ type Props = {
 };
 
 export function ClassDetailsChart({ students }: Props) {
-    console.log('Students:', students);
+   
 
     // Vérifiez si les étudiants sont valides
     if (!Array.isArray(students) || students.length === 0) {
