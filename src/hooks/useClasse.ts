@@ -2,7 +2,7 @@ import axios from "axios";
 import { useQuery,useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
 
-const url = "https://horizon-back-end.vercel.app//classes";
+const url = "https://horizon-back-end.vercel.app/classes";
 interface Filters {
   formation?: string;
   level?: string;

@@ -2,7 +2,7 @@ import axios from "axios";
 import { useMutation } from "react-query";
 import { useToast } from "@/hooks/use-toast";
 
-const url = "https://horizon-back-end.vercel.app//user";
+const url = "https://horizon-back-end.vercel.app/user";
 
 export const useLogin = () => {
     const { toast } = useToast();
