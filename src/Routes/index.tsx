@@ -75,7 +75,7 @@ const adminRoutes = [
 // Shared routes
 const sharedRoutes = [
   {
-    path: "/profile/:username",
+    path: "/profile",
     element: (
       <RequireAuth>
         <ProtectedRoute roles={["admin", "sub-admin"]}>

@@ -1,20 +1,16 @@
 import React from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   User,
-  Mail,
   Phone,
-  Activity,
   MapPin,
   Calendar,
   Briefcase,
-  Shield,
   Clock,
   Archive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetUserById } from "@/hooks/useUser";
 import {
   Card,
   CardContent,
@@ -25,12 +21,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getUserRole } from "@/utils/auth";
+import { getUserName, getUserRole } from "@/utils/auth";
 function UserProfile() {
-  const { username } = useParams<{ username: string }>();
   const navigate = useNavigate();
 
-  const { data: user, isLoading, isError } = useGetUserById(username);
+  const { data: user, isLoading, isError } = getUserName();
 
   // const archivedStatus = user.archived === "true" ? "Oui" : "Non";
 
@@ -129,8 +124,11 @@ function UserProfile() {
           </div>
         </div>
         <div className="flex space-x-2 mt-4 md:mt-0">
-        {userRole === "admin" && (  
-            <Button onClick={() => navigate("/List-Sub-Admin")} variant="outline">
+          {userRole === "admin" && (
+            <Button
+              onClick={() => navigate("/List-Sub-Admin")}
+              variant="outline"
+            >
               Retour à la Liste
             </Button>
           )}
@@ -181,13 +179,13 @@ function UserProfile() {
           </TabsContent>
           <TabsContent value="professional">
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6">
-            {userRole === "admin" && (  
-              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
-                <Briefcase className="h-5 w-5 text-primary" />
-                <dt className="font-medium text-muted-foreground">Rôle:</dt>
-                <dd>{user.role}</dd>
-              </div>
-            )}
+              {userRole === "admin" && (
+                <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                  <Briefcase className="h-5 w-5 text-primary" />
+                  <dt className="font-medium text-muted-foreground">Rôle:</dt>
+                  <dd>{user.role}</dd>
+                </div>
+              )}
               <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
                 <Clock className="h-5 w-5 text-primary" />
                 <dt className="font-medium text-muted-foreground">
@@ -195,13 +193,15 @@ function UserProfile() {
                 </dt>
                 <dd>{formatDate(user.dateCreated)}</dd>
               </div>
-              {userRole === "admin" && (  
-              <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
-                <Archive className="h-5 w-5 text-primary" />
-                <dt className="font-medium text-muted-foreground">Archivé:</dt>
-                <dd>{user.archived}</dd>
-              </div>
-            )}
+              {userRole === "admin" && (
+                <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
+                  <Archive className="h-5 w-5 text-primary" />
+                  <dt className="font-medium text-muted-foreground">
+                    Archivé:
+                  </dt>
+                  <dd>{user.archived}</dd>
+                </div>
+              )}
             </dl>
           </TabsContent>
         </Tabs>

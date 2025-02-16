@@ -21,7 +21,7 @@ export const useLogin = () => {
                     title: "Bienvenue !",
                     description: "Vous êtes maintenant connecté.",
                 });
-                navigate("/");
+                navigate("/Classe");
             },
             onError: (error) => {
                 toast({
