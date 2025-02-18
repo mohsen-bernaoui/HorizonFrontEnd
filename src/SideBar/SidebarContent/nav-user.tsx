@@ -1,4 +1,4 @@
-"use client";
+
 
 import { BadgeCheck, Bell, LogOut } from "lucide-react";
 

@@ -1,4 +1,4 @@
-"use client";
+
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, Variants } from "framer-motion";
