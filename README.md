@@ -24,6 +24,8 @@ npm ci
 npm run dev            # http://localhost:5173
 ```
 
+`npm run build` takes the API address from `.env.production` unless `VITE_API_URL` is set.
+
 ## Known limits
 
 - The build does not type-check: `tsc` still reports about 200 errors.
