@@ -1,8 +1,9 @@
 import axios from "axios"; 
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
+import { API_URL } from "@/lib/api";
 
-const url = "https://horizon-back-end.vercel.app/absence";
+const url = `${API_URL}/absence`;
 
 // récupérer la liste des étudiants par ID de classe
 export const useStudentsByClass = (classId) => {

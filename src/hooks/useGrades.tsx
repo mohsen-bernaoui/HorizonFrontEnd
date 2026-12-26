@@ -1,8 +1,9 @@
 import axios from "axios"; 
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
+import { API_URL, apiFetch } from "@/lib/api";
 
-const url = "https://horizon-back-end.vercel.app/grade";
+const url = `${API_URL}/grade`;
 
 //Add grades
 export const useAddGrade = () => {
@@ -49,7 +50,7 @@ export const useAddGrade = () => {
 //get grades by classId 
 export const useGetGradesByClassId = (classId: string) => {
   return useQuery(['grades', classId], async () => {
-    const response = await fetch(`${url}/gradesByClassId/${classId}`);
+    const response = await apiFetch(`${url}/gradesByClassId/${classId}`);
     
     if (!response.ok) {
       if (response.status === 404) {
@@ -65,7 +66,7 @@ export const useGetGradesByClassId = (classId: string) => {
 //get grade by studentId
 export const useGetGradesByStudentId = (studentId: string) => {
   return useQuery(['gradesByStudentId', studentId], async () => {
-    const response = await fetch(`${url}/studiantgrades/${studentId}`);
+    const response = await apiFetch(`${url}/studiantgrades/${studentId}`);
 
     if (!response.ok) {
       if (response.status === 404) {

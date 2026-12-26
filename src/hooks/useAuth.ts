@@ -2,8 +2,9 @@ import axios from "axios";
 import { useMutation } from "react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "@/lib/api";
 
-const url = "https://horizon-back-end.vercel.app/user";
+const url = `${API_URL}/user`;
 
 export const useLogin = () => {
     const { toast } = useToast();

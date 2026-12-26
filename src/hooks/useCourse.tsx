@@ -1,9 +1,10 @@
 import axios from "axios"; 
 import { useQuery,useMutation,useQueryClient} from "react-query";
 import toast from "react-hot-toast";
+import { API_URL } from "@/lib/api";
 
 
-const url = "https://horizon-back-end.vercel.app/course";
+const url = `${API_URL}/course`;
 
 
 

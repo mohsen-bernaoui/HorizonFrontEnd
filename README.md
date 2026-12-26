@@ -1,50 +1,35 @@
-# React + TypeScript + Vite
+# Horizon web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Front end of a management system for a training centre: students, teachers, programmes, classes, courses, rooms, grades, attendance, diplomas, payments and invoices. The interface is in French. The API is in [HorizonBackEnd](https://github.com/mohsen-bernaoui/HorizonBackEnd).
 
-Currently, two official plugins are available:
+![Student list](docs/screenshots/students.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Programmes | Classes |
+| --- | --- |
+| ![Programme list](docs/screenshots/programmes.png) | ![Class list](docs/screenshots/classes.png) |
 
-## Expanding the ESLint configuration
+The screenshots show made-up sample data.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Stack
 
-- Configure the top-level `parserOptions` property like this:
+React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Query, React Router.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Run it
+
+Start the API first, then:
+
+```bash
+cp .env.example .env   # VITE_API_URL, default http://localhost:3000
+npm ci
+npm run dev            # http://localhost:5173
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Known limits
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+- The build does not type-check: `tsc` still reports about 200 errors.
+- There are no front-end tests.
+- Sessions last 12 hours; the refresh-token route of the API is not used yet.
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## Team
+
+A group project. The commit history shows who did what: Mohsen Bernaoui, BahaEddinDridi, omaymaf, farahzekri, sarraTouhami and Salha-Ben-Abdelkader.

@@ -2,7 +2,6 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoutes";
 import LoginComponent from "../Auth/login";
 import CreateSubAdmin from "@/BackOffice/User/Create-SubAdmin/create-sub-admin";
-import Dashboard from "@/BackOffice/Dashboard/Dashboard";
 import RequireAuth from "@/Routes/RequireAuth";
 import StudentList from "@/BackOffice/Student/List";
 import ClassList from "@/BackOffice/Class/List";
@@ -37,19 +36,12 @@ import UserEdit from "@/BackOffice/User/Edit-SubAdmin/UserEdit";
 import InvoiceList from "@/BackOffice/Invoice/List";
 import InvoiceDetails from "@/BackOffice/Invoice/Details";
 import AppSidebarFrancais from "@/SideBar/sidebar";
-const username = getUserName();
+// Reads the session each time it renders, not once when the app loads.
+const LoginPage = () =>
+  getUserName() ? <Navigate to="/profile" replace /> : <LoginComponent />;
+
 // Admin routes
 const adminRoutes = [
-  {
-    path: "/dashboard",
-    element: (
-      <RequireAuth>
-        <ProtectedRoute roles={["admin"]}>
-          <Dashboard />
-        </ProtectedRoute>
-      </RequireAuth>
-    ),
-  },
   {
     path: "/create-sub-admin",
     element: (
@@ -398,11 +390,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/login",
-    element: localStorage.getItem("token") ? (
-      <Navigate to={`/profile/${username}`} replace />
-    ) : (
-      <LoginComponent />
-    ),
+    element: <LoginPage />,
   },
 ]);
 

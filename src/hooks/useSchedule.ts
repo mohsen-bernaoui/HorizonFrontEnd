@@ -1,8 +1,9 @@
 import axios from "axios";
 import { useQuery } from "react-query";
 import toast from "react-hot-toast";
+import { API_URL } from "@/lib/api";
 
-const url = "https://horizon-back-end.vercel.app/schedule";
+const url = `${API_URL}/schedule`;
 
 const emptySchedule = [
     { day: "lundi", times: [] },

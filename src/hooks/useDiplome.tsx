@@ -1,8 +1,9 @@
 import axios from "axios"; 
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
+import { API_URL, apiFetch } from "@/lib/api";
 
-const url = "https://horizon-back-end.vercel.app/diploma";
+const url = `${API_URL}/diploma`;
 
 
 //Add Diploma
@@ -37,7 +38,7 @@ export const useAddDiploma = () => {
   //Get Diploma By StudentID 
   export const useDiplomaDetailsByStudentId = (studentId) => {
     return useQuery(['diplomas', studentId], async () => {
-        const response = await fetch(`${url}/diplomeByStudentId/${studentId}`);
+        const response = await apiFetch(`${url}/diplomeByStudentId/${studentId}`);
         if (!response.ok) {
            // throw new Error('Erreur lors de la récupération des diplômes.');
         }
@@ -87,7 +88,7 @@ export const useAddDiploma = () => {
 
     return useMutation(
         async (diplomaId) => {
-            const response = await fetch(`${url}/delete/${diplomaId}`, {
+            const response = await apiFetch(`${url}/delete/${diplomaId}`, {
                 method: 'DELETE',
             });
             if (!response.ok) {
@@ -109,7 +110,7 @@ export const useGetDiplomasByClassId = (classId) => {
     return useQuery(
         ['diplomas', classId],
         async () => {
-            const response = await fetch(`${url}/diplomas/${classId}`);
+            const response = await apiFetch(`${url}/diplomas/${classId}`);
             if (!response.ok) {
                 // throw new Error("Erreur lors de la récupération des diplômes.");
             }

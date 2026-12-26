@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import authService from "@/Services/Auth/authServices";
 import {
   Card,
   CardContent,
@@ -42,7 +41,8 @@ function Login() {
 
     setIsLoading(true);
 
-    await login.mutateAsync({ username, password });
+    // useLogin reports a refusal; the form only has to open up again.
+    login.mutate({ username, password }, { onSettled: () => setIsLoading(false) });
   };
 
   return (

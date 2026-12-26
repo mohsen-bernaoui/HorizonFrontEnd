@@ -1,7 +1,8 @@
+import { getUserRole } from "../utils/auth";
 import { Navigate } from "react-router-dom";
 
 const RequireAuth = ({ children }: { children: JSX.Element }) => {
-  const token = localStorage.getItem("token"); 
+  const token = getUserRole(); 
 
   if (!token) {
     return <Navigate to="/login" replace />;
