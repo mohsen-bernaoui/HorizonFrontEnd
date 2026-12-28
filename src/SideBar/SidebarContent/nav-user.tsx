@@ -80,7 +80,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <BadgeCheck />
-                <a href={`/profile/${username}`}>Profile</a>
+                <a href="/profile">Profile</a>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <ComponentPlaceholderIcon />

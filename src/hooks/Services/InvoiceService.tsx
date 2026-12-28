@@ -1,10 +1,8 @@
 import axios from "axios";
+import { API_URL, createApi } from "@/lib/api";
 
-const BASE_URL = "https://horizon-back-end.vercel.app/invoice";
-const axiosInstance = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const BASE_URL = `${API_URL}/invoice`;
+const axiosInstance = createApi("/invoice");
 
 
 const InvoiceService = {

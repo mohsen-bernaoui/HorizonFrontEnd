@@ -1,10 +1,7 @@
 import axios from "axios";
+import { createApi } from "@/lib/api";
 
-const BASE_URL = "https://horizon-back-end.vercel.app/payment";
-const axiosInstance = axios.create({
-  baseURL: BASE_URL,
-  withCredentials: true,
-});
+const axiosInstance = createApi("/payment");
 
 const paymentService = {
   getPaymentsByStudentId: async (id) => {
@@ -24,8 +21,9 @@ const paymentService = {
   },
   exportReceiptAsPDF: async (paymentId) => {
     try {
-      // Returns a download URL for the PDF
-      return `${BASE_URL}/receiptPDF/${paymentId}`;
+      // Fetched rather than opened by address, so the request carries the token.
+      const { data } = await axiosInstance.get(`/receiptPDF/${paymentId}`, { responseType: "blob" });
+      return URL.createObjectURL(data);
     } catch (error) {
       throw new Error(
         error.response?.data?.message ||

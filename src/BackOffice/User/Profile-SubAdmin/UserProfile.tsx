@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUserName, getUserRole } from "@/utils/auth";
 function UserProfile() {
-  const { username } = getUserName();
+  const username = getUserName();
   const navigate = useNavigate();
 
   const { data: user, isLoading, isError } = useGetUserById(username);
@@ -98,6 +98,7 @@ function UserProfile() {
       month: "long",
       day: "numeric",
     };
+    if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString("fr-FR", options);
   };
   const userRole = getUserRole();
@@ -168,7 +169,7 @@ function UserProfile() {
               <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
                 <MapPin className="h-5 w-5 text-primary" />
                 <dt className="font-medium text-muted-foreground">Adresse:</dt>
-                <dd>{`${user.address.city}, ${user.address.state} ${user.address.zip}`}</dd>
+                <dd>{[user.address?.city, user.address?.state, user.address?.zip].filter(Boolean).join(", ") || "—"}</dd>
               </div>
               <div className="flex items-center space-x-2 bg-muted p-3 rounded-md">
                 <Calendar className="h-5 w-5 text-primary" />

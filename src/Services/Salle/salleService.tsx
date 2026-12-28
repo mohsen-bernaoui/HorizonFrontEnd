@@ -1,8 +1,8 @@
 import axios from "axios";
-import setupInterceptors from "./Interceptor/setupInterceptors";
 import { useQuery, useMutation, useQueryClient } from "react-query";
 import toast from "react-hot-toast";
-const baseUrl = "https://horizon-back-end.vercel.app/salle";
+import { API_URL } from "@/lib/api";
+const baseUrl = `${API_URL}/salle`;
 // Fetch all Salles with optional filters
 export const useFetchSalles = (filters) => {
   return useQuery({
